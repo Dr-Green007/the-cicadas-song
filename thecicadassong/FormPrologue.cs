@@ -7,6 +7,12 @@ namespace thecicadassong
 {
     public partial class FormPrologue : Form
     {
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (Application.OpenForms.Cast<Form>().All(f => !f.Visible))
+                Application.Exit();
+        }
         private GameState _state;
         private int brightness = 0;      // начинаем с чёрного (невидимый текст)
         private bool fadingIn = true;    // сначала появление

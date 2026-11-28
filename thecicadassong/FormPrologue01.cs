@@ -19,7 +19,12 @@ namespace thecicadassong
             }
         }
         private GameState _state;
-
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            base.OnFormClosed(e);
+            if (Application.OpenForms.Cast<Form>().All(f => !f.Visible))
+                Application.Exit();
+        }
         //реплики по порядку: (кто говорит, текст). Пустое имя = рассказчик
         private readonly (string Speaker, string Text)[] _pages =
         {
