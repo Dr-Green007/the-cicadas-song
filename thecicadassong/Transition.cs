@@ -13,6 +13,9 @@ namespace thecicadassong
             Form next;
             switch (sceneId)
             {
+                case "chapter1":
+                    next = new FormStory(state, "chapter1");
+                    break;
                 case "splash":
                     next = new FormPrologue(state);   //заставка
                     break;

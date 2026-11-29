@@ -78,7 +78,11 @@ namespace thecicadassong
             else
             {
                 _pageIndex = _pages.Length - 1;
-                // здесь будет код перехода на следующую форму (главу)
+
+                // пролог закончился: переходим в главу 1
+                _state.CurrentSceneId = "chapter1";
+                _state.Pos = 0;
+                Transition.Open("chapter1", _state, this);
             }
         }
 

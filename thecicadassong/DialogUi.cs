@@ -4,7 +4,6 @@ using System.ComponentModel;
 
 namespace thecicadassong
 {
-    // Диалоговое окно как в Umineko
     public class DialogBox : Control
     {
         private const int PadX = 60;
@@ -17,6 +16,18 @@ namespace thecicadassong
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Speaker { get; set; } = "";
+
+        private int _theme;
+        public int Theme { get => _theme; set { _theme = value; Invalidate(); } }
+
+        private (Color, Color) ThemeColors() => _theme switch
+        {
+            1 => (Color.FromArgb(210, 70, 32, 112), Color.FromArgb(225, 30, 14, 62)),
+            2 => (Color.FromArgb(215, 72, 54, 16), Color.FromArgb(225, 34, 24, 8)),
+            3 => (Color.FromArgb(215, 22, 44, 60), Color.FromArgb(225, 10, 22, 32)),
+            4 => (Color.FromArgb(205, 38, 48, 92), Color.FromArgb(218, 18, 22, 52)),
+            _ => (Color.FromArgb(205, 90, 28, 48), Color.FromArgb(220, 42, 12, 28)),
+        };
         public bool IsTyping => _shown < _total;
 
         public DialogBox()
@@ -62,7 +73,6 @@ namespace thecicadassong
         protected override void OnResize(EventArgs e) { base.OnResize(e); Rewrap(); }
         protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); Rewrap(); }
 
-        // Заранее режем текст на строки, чтобы слова не перепрыгивали при печати
         private List<string> Wrap(string text, float maxWidth)
         {
             var result = new List<string>();
@@ -101,11 +111,11 @@ namespace thecicadassong
 
             // Полупрозрачная тёмно-красная плашка
             var rect = new Rectangle(0, 0, Width, Height);
-            using (var bg = new LinearGradientBrush(rect,
-                Color.FromArgb(205, 90, 28, 48), Color.FromArgb(220, 42, 12, 28), 90f))
+            var (c1, c2) = ThemeColors();
+            using (var bg = new LinearGradientBrush(rect, c1, c2, 90f))
                 g.FillRectangle(bg, rect);
 
-            // Линии сверху и снизу
+            //Линии сверху и снизу
             using (var thick = new Pen(Color.FromArgb(220, 255, 228, 228), 2f))
             using (var thin = new Pen(Color.FromArgb(90, 255, 228, 228), 1f))
             {
@@ -137,7 +147,6 @@ namespace thecicadassong
                 y += lh;
             }
 
-            // Мигающий треугольник ▼, когда текст допечатан
             if (!IsTyping && _blinkOn && _total > 0)
             {
                 float cy = lastY + lh / 2f - 2;
@@ -157,7 +166,6 @@ namespace thecicadassong
         }
     }
 
-    // Кнопка верхней панели: скруглённая, полупрозрачная, золото при наведении
     public class HudButton : Control
     {
         private bool _hover;
