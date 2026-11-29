@@ -13,18 +13,6 @@ public class GameState
     public int Faith { get; set; } = 0;// Вера
     public int Theories { get; set; } = 0;// Теории
 
-    public Dictionary<string, int> Trust { get; set; } = new()// Доверие
-    {
-        ["Maria"] = 0,
-        ["Jessica"] = 0,
-        ["Rosa"] = 0,
-        ["George"] = 0,
-        ["Shannon"] = 0,
-        ["Genji"] = 0,
-        ["Virgilia"] = 0,
-        ["Ange"] = 0
-    };
-
     public List<int> OpenQuestions { get; set; } = new();
     public string SavedAt { get; set; } = "";
 }
