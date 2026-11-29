@@ -1,10 +1,9 @@
-﻿using Microsoft.VisualBasic;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using Microsoft.VisualBasic;
 
 namespace thecicadassong
 {
@@ -33,14 +32,14 @@ namespace thecicadassong
             ("", "Ты узнаешь об этом позже. А пока ты просто плывёшь домой, в место, которого не видел шесть лет.")
         };
         private int _pageIndex = 0;
-        
+
         public FormPrologue01() : this(new GameState()) { }
 
         public FormPrologue01(GameState state)
         {
             InitializeComponent();
             _state = state ?? new GameState();
-            _state.Clock.Start();
+
             DoubleBuffered = true;
             KeyPreview = true;
             KeyDown += (s, e) =>

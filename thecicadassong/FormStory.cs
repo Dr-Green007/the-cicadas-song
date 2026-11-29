@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Xml.Linq;
 
 namespace thecicadassong
 {
@@ -15,14 +14,8 @@ namespace thecicadassong
 
         private static readonly Dictionary<string, string> TrustNames = new()
         {
-            ["Maria"] = "Мария",
-            ["Jessica"] = "Джессика",
-            ["Rosa"] = "Роза",
-            ["George"] = "Джордж",
-            ["Shannon"] = "Шаннон",
-            ["Genji"] = "Генджи",
-            ["Virgilia"] = "Вергилия",
-            ["Ange"] = "Анге",
+            ["Maria"] = "Мария", ["Jessica"] = "Джессика", ["Rosa"] = "Роза", ["George"] = "Джордж",
+            ["Shannon"] = "Шаннон", ["Genji"] = "Генджи", ["Virgilia"] = "Вергилия", ["Ange"] = "Анге",
             ["Rudolf"] = "Рудольф",
         };
 
@@ -435,42 +428,33 @@ namespace thecicadassong
                 switch (t[0].ToLowerInvariant())
                 {
                     case "will":
-                        {
-                            int d = Num(t[1]);
-                            _state.Will = Math.Max(1, _state.Will + d);   // воля не ниже 1
-                            shown.Add("Воля " + Fmt(d));
-                            break;
-                        }
+                    {
+                        int d = Num(t[1]);
+                        _state.Will = Math.Max(1, _state.Will + d);   // воля не ниже 1
+                        shown.Add("Воля " + Fmt(d));
+                        break;
+                    }
                     case "faith":
-                        {
-                            int d = Num(t[1]);
-                            _state.Faith += d;
-                            shown.Add("Вера " + Fmt(d));
-                            break;
-                        }
+                    {
+                        int d = Num(t[1]);
+                        _state.Faith += d;
+                        shown.Add("Вера " + Fmt(d));
+                        break;
+                    }
                     case "theories":
-                        {
-                            int d = Num(t[1]);
-                            _state.Theories += d;
-                            shown.Add("Теории " + Fmt(d));
-                            break;
-                        }
-                    case "trust":
-                        {
-                            if (t.Length < 3) break;
-                            string who = t[1];
-                            int d = Num(t[2]);
-                            _state.Trust[who] = (_state.Trust.TryGetValue(who, out var cur) ? cur : 0) + d;
-                            shown.Add($"Доверие: {TrustNames.GetValueOrDefault(who, who)} {Fmt(d)}");
-                            break;
-                        }
+                    {
+                        int d = Num(t[1]);
+                        _state.Theories += d;
+                        shown.Add("Теории " + Fmt(d));
+                        break;
+                    }
                     case "q":
-                        {
-                            int q = Num(t[1]);
-                            if (!_state.OpenQuestions.Contains(q)) _state.OpenQuestions.Add(q);
-                            shown.Add("Журнал вопросов: №" + q);
-                            break;
-                        }
+                    {
+                        int q = Num(t[1]);
+                        if (!_state.OpenQuestions.Contains(q)) _state.OpenQuestions.Add(q);
+                        shown.Add("Журнал вопросов: №" + q);
+                        break;
+                    }
                 }
             }
 
@@ -491,6 +475,7 @@ namespace thecicadassong
             _toastTimer.Start();
         }
 
+        // ---------- выход ----------
         private void LoadFromSave()
         {
             var data = SaveUi.PickLoad();
@@ -509,7 +494,7 @@ namespace thecicadassong
         {
             var menu = Application.OpenForms.OfType<Form1>().FirstOrDefault();
             if (menu == null || menu.IsDisposed) menu = new Form1();
-            menu.Show();   // Form1 сама включит музыку при показе
+            menu.Show();
             Close();
         }
 

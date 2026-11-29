@@ -18,6 +18,7 @@ namespace thecicadassong
         public string Speaker { get; set; } = "";
 
         private int _theme;
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Theme { get => _theme; set { _theme = value; Invalidate(); } }
 
         private (Color, Color) ThemeColors() => _theme switch

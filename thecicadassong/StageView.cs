@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.ComponentModel;
 
 namespace thecicadassong
 {
@@ -39,6 +40,7 @@ namespace thecicadassong
         private float _fade;
         private string _speaker = "";
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Speaker
         {
             get => _speaker;

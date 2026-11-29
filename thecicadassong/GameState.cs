@@ -12,7 +12,11 @@ public class GameState
     public int Will { get; set; } = 10;// Воля
     public int Faith { get; set; } = 0;// Вера
     public int Theories { get; set; } = 0;// Теории
-
+    public int Pos { get; set; } = 0;
+    public string Bg { get; set; } = "";
+    public string SprL { get; set; } = "";
+    public string SprR { get; set; } = "";
     public List<int> OpenQuestions { get; set; } = new();
     public string SavedAt { get; set; } = "";
+    public object Trust { get; internal set; }
 }
