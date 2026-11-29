@@ -40,7 +40,7 @@ namespace thecicadassong
         {
             InitializeComponent();
             _state = state ?? new GameState();
-
+            _state.Clock.Start();
             DoubleBuffered = true;
             KeyPreview = true;
             KeyDown += (s, e) =>
