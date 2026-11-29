@@ -2,10 +2,8 @@
 
 namespace thecicadassong
 {
-    // Игровой экран главы: читает Assets/story/<глава>.txt и показывает его как визуальную новеллу
     public class FormStory : Form
     {
-        // Кто из персонажей имеет спрайты (имя в сценарии -> имя файлов в Assets/characters)
         private static readonly Dictionary<string, string> NameKeys = new()
         {
             ["Баттлер"] = "battler",
