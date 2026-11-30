@@ -18,5 +18,5 @@ public class GameState
     public string SprR { get; set; } = "";
     public List<int> OpenQuestions { get; set; } = new();
     public string SavedAt { get; set; } = "";
-    public object Trust { get; internal set; }
+    public Dictionary<string, int> Trust { get; set; } = new();
 }

@@ -7,7 +7,16 @@ namespace thecicadassong
         private static readonly Dictionary<string, string> NameKeys = new()
         {
             ["Баттлер"] = "battler",
+            ["Беатриче"] = "bea",
             ["Джессика"] = "jessica",
+            ["Мария"] = "mar",
+            ["Роза"] = "ros",
+            ["Генджи"] = "gen",
+            ["Бернкастель"] = "ber",
+            ["Ламбдадельта"] = "lam",
+            ["Шаннон"] = "shannon",
+            ["Нацухи"] = "natsuhi",
+            ["Аня"] = "ange",
         };
 
         private static readonly Dictionary<string, string> TrustNames = new()
@@ -69,7 +78,7 @@ namespace thecicadassong
             }
         }
 
-        // ---------- интерфейс ----------
+        // интерфейс
         private void BuildUi()
         {
             _stage.Dock = DockStyle.Fill;
@@ -165,7 +174,7 @@ namespace thecicadassong
             base.Dispose(disposing);
         }
 
-        // ---------- запуск и загрузка ----------
+        //запуск и загрузка
         private void Start()
         {
             UpdateHud();
@@ -197,7 +206,7 @@ namespace thecicadassong
             if (parts.Length == 2) _stage.ShowSprite(parts[0], parts[1]);
         }
 
-        // ---------- выполнение сценария ----------
+        // выполнение сценария
         // Выполняет узлы подряд, пока не дойдёт до того, что ждёт клика игрока
         private void Run()
         {
@@ -303,7 +312,7 @@ namespace thecicadassong
             Run();
         }
 
-        // ---------- сцена ----------
+        //сцена
         private void ChangeBackground(string name)
         {
             if (name == _state.Bg) return;
@@ -338,7 +347,7 @@ namespace thecicadassong
             else _state.SprR = value;
         }
 
-        // ---------- выбор ----------
+        //выбор
         private void ShowChoice(Node n)
         {
             _dialog.Theme = 2;
@@ -408,7 +417,7 @@ namespace thecicadassong
             }
         }
 
-        // ---------- параметры ----------
+        //параметры
         private static int Num(string s) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? v : 0;
 
@@ -447,13 +456,25 @@ namespace thecicadassong
                         break;
                     }
                     case "q":
-                    {
-                        int q = Num(t[1]);
-                        if (!_state.OpenQuestions.Contains(q)) _state.OpenQuestions.Add(q);
-                        shown.Add("Журнал вопросов: №" + q);
-                        break;
-                    }
+                        {
+                            int q = Num(t[1]);
+                            if (!_state.OpenQuestions.Contains(q)) _state.OpenQuestions.Add(q);
+                            shown.Add("Журнал вопросов: №" + q);
+                            break;
+                        }
+                    case "trust":
+                        {
+                            if (t.Length >= 3)
+                            {
+                                var who = t[1];
+                                int d = Num(t[2]);
+                                _state.Trust[who] = _state.Trust.GetValueOrDefault(who) + d;
+                                shown.Add($"Доверие {who} {Fmt(d)}");
+                            }
+                            break;
+                        }
                 }
+
             }
 
             UpdateHud();
@@ -473,7 +494,7 @@ namespace thecicadassong
             _toastTimer.Start();
         }
 
-        // ---------- выход ----------
+        // выход
         private void LoadFromSave()
         {
             var data = SaveUi.PickLoad();
@@ -500,6 +521,20 @@ namespace thecicadassong
         {
             if (_ending) return;
             _ending = true;
+
+            string? nextChapter = _chapterId switch
+            {
+                "chapter1" => "chapter2",
+                "chapter2" => null,   // главы 3 пока нет
+                _ => null
+            };
+
+            if (nextChapter != null)
+            {
+                Transition.Open(nextChapter, _state, this);
+                return;
+            }
+
             MessageBox.Show($"{_script.Title}\n\nГлава завершена. Продолжение следует.",
                 "Песнь цикад", MessageBoxButtons.OK, MessageBoxIcon.Information);
             GoToMenu();
