@@ -30,11 +30,20 @@ namespace thecicadassong
         public Form1()
         {
             InitializeComponent();
+
+            developers.Click += developers_Click;
+
             DoubleBuffered = true;
             BackgroundImage = Properties.Resources.menu_bg;
             BackgroundImageLayout = ImageLayout.Stretch;
-            // а тут ничего нету (почти)
         }
+            private void developers_Click(object? sender, EventArgs e)
+        {
+            using var f = new DevelopersForm();
+
+            f.ShowDialog(this);
+        }
+
 
         //Музыка включается, когда форма видна, и выключается, когда скрыта
         protected override void OnVisibleChanged(EventArgs e)
