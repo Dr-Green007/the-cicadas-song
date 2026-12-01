@@ -100,6 +100,7 @@ namespace thecicadassong
             else if (cmd == "@loc") Add(Op.Loc, text: arg);
             else if (cmd == "@system") Add(Op.System, text: arg);
             else if (cmd == "@board") Add(Op.Board, text: arg);
+            else if (cmd == "@narr") Add(Op.Narr, text: arg);
             else if (cmd == "@poem") Add(Op.Poem, text: arg);
             else if (cmd == "@end") Add(Op.End);
             else if (cmd == "@choice")

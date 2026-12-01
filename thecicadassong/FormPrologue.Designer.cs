@@ -40,9 +40,9 @@
             prologue_text.BackColor = SystemColors.ActiveCaptionText;
             prologue_text.Font = new Font("Georgia", 48F, FontStyle.Regular, GraphicsUnit.Point, 0);
             prologue_text.ForeColor = SystemColors.ButtonFace;
-            prologue_text.Location = new Point(421, 252);
+            prologue_text.Location = new Point(398, 155);
             prologue_text.Name = "prologue_text";
-            prologue_text.Size = new Size(254, 72);
+            prologue_text.Size = new Size(317, 91);
             prologue_text.TabIndex = 0;
             prologue_text.Text = "Пролог";
             // 
@@ -53,11 +53,12 @@
             // 
             // FormPrologue
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ActiveCaptionText;
-            ClientSize = new Size(1008, 729);
+            ClientSize = new Size(1144, 607);
             Controls.Add(prologue_text);
+            Margin = new Padding(3, 4, 3, 4);
             Name = "FormPrologue";
             Text = "FormPrologue";
             Load += FormPrologue_Load;

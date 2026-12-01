@@ -16,7 +16,7 @@ namespace thecicadassong
             ["Ламбдадельта"] = "lam",
             ["Шаннон"] = "shannon",
             ["Нацухи"] = "natsuhi",
-            ["Аня"] = "ange",
+            ["Энджи"] = "ange",
         };
 
         private static readonly Dictionary<string, string> TrustNames = new()
@@ -27,7 +27,7 @@ namespace thecicadassong
         };
 
         private readonly GameState _state;
-        private readonly string _chapterId;
+        private string _chapterId;
         private StoryScript _script = new();
         private readonly StageView _stage = new();
         private readonly DialogBox _dialog = new();
@@ -59,7 +59,7 @@ namespace thecicadassong
             _chapterId = chapterId;
 
             Text = "Песнь цикад";
-            ClientSize = new Size(1001, 563);
+            ClientSize = new Size(1162, 654);
             BackColor = Color.Black;
             DoubleBuffered = true;
             KeyPreview = true;
@@ -84,18 +84,22 @@ namespace thecicadassong
             _stage.Dock = DockStyle.Fill;
             Controls.Add(_stage);
 
-            _dialog.Font = new Font("Georgia", 17F, FontStyle.Regular, GraphicsUnit.Point, 204);
+            _dialog.Font = new Font("Georgia", 19F, FontStyle.Regular, GraphicsUnit.Point, 204);
             _dialog.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            _dialog.Size = new Size(1001, 200);
-            _dialog.Location = new Point(0, 355);
+            _dialog.Size = new Size(1162, 220);
+            _dialog.Location = new Point(0, 413);
             _dialog.Click += (s, e) => Advance();
             _stage.Click += (s, e) => Advance();
             _stage.Controls.Add(_dialog);
 
-            AddHud("Сохранить", 489, (s, e) => SaveUi.Save(_state));
-            AddHud("Загрузить", 617, (s, e) => LoadFromSave());
-            AddHud("Настройки", 745, (s, e) => { using var f = new SettingsForm(); f.ShowDialog(this); });
-            AddHud("В меню", 873, (s, e) => ToMenu());
+           AddHud("Сохранить", 650, (s, e) => SaveUi.Save(_state));
+AddHud("Загрузить", 778, (s, e) => LoadFromSave());
+AddHud("Настройки", 906, (s, e) =>
+{
+    using var f = new SettingsForm();
+    f.ShowDialog(this);
+});
+AddHud("В меню", 1034, (s, e) => ToMenu());
 
             _hud.AutoSize = true;
             _hud.BackColor = Color.FromArgb(140, 0, 0, 0);
@@ -494,49 +498,121 @@ namespace thecicadassong
             _toastTimer.Start();
         }
 
-        // выход
+        // Загрузка следующей главы без создания новой формы
+        private void LoadChapterInSameForm(string chapterId)
+        {
+            string path = Path.Combine(
+                AppContext.BaseDirectory,
+                "Assets", "story", chapterId + ".txt"
+            );
+
+            try
+            {
+                _script = StoryScript.Load(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось загрузить главу:\n{path}\n\n{ex.Message}",
+                    "Песнь цикад",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+
+                GoToMenu();
+                return;
+            }
+
+            _chapterId = chapterId;
+
+            _pos = 0;
+            _ending = false;
+            _waitingChoice = false;
+            _choiceNode = null;
+
+            ClearChoiceButtons();
+            ClearSprites();
+
+            _state.CurrentSceneId = chapterId;
+            _state.Pos = 0;
+            _state.Bg = "";
+
+            _stage.Speaker = "";
+            _dialog.Theme = 0;
+            _dialog.SetMessage("", "");
+
+            _toastTimer.Stop();
+            _toast.Visible = false;
+
+            UpdateHud();
+
+            Run();
+        }
+
+        // Загрузка сохранения
         private void LoadFromSave()
         {
             var data = SaveUi.PickLoad();
-            if (data != null) Transition.Open(data.CurrentSceneId, data, this);
+
+            if (data != null)
+                Transition.Open(data.CurrentSceneId, data, this);
         }
 
+        // Выход в меню
         private void ToMenu()
         {
             var ok = MessageBox.Show(
                 "Выйти в главное меню? Несохранённый прогресс будет потерян.",
-                "Песнь цикад", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-            if (ok == DialogResult.Yes) GoToMenu();
+                "Песнь цикад",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (ok == DialogResult.Yes)
+                GoToMenu();
         }
 
         private void GoToMenu()
         {
-            var menu = Application.OpenForms.OfType<Form1>().FirstOrDefault();
-            if (menu == null || menu.IsDisposed) menu = new Form1();
+            var menu = Application.OpenForms
+                .OfType<Form1>()
+                .FirstOrDefault();
+
+            if (menu == null || menu.IsDisposed)
+                menu = new Form1();
+
             menu.Show();
             Close();
         }
 
+        // Завершение главы
         private void EndChapter()
         {
             if (_ending) return;
-            _ending = true;
 
             string? nextChapter = _chapterId switch
             {
                 "chapter1" => "chapter2",
-                "chapter2" => null,   // главы 3 пока нет
+                "chapter2" => null,
                 _ => null
             };
 
             if (nextChapter != null)
             {
-                Transition.Open(nextChapter, _state, this);
+                _ending = true;
+                LoadChapterInSameForm(nextChapter);
                 return;
             }
 
-            MessageBox.Show($"{_script.Title}\n\nГлава завершена. Продолжение следует.",
-                "Песнь цикад", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _ending = true;
+
+            MessageBox.Show(
+                $"{_script.Title}\n\nГлава завершена. Продолжение следует.",
+                "Песнь цикад",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+
             GoToMenu();
         }
     }

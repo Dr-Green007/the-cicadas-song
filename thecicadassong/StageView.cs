@@ -31,7 +31,29 @@ namespace thecicadassong
 
         private readonly Dictionary<string, Image?> _bgCache = new();
         private readonly Dictionary<string, Sprite?> _spriteCache = new();
-        private readonly (string Key, string Pose)?[] _slots = new (string Key, string Pose)?[2];
+        // Пять мест для персонажей
+        private readonly (string Key, string Pose)?[] _slots =
+            new (string Key, string Pose)?[5];
+
+        // Координаты центров персонажей
+        private static readonly float[] SlotCenters =
+        {
+    0.10f, // крайний слева
+    0.30f, // слева
+    0.50f, // центр
+    0.70f, // справа
+    0.90f  // крайний справа
+};
+
+        // Названия позиций
+        private static readonly string[] SlotNames =
+        {
+    "farleft",
+    "left",
+    "center",
+    "right",
+    "farright"
+};
         private readonly System.Windows.Forms.Timer _timer = new() { Interval = 30 };
 
         private string _bgName = "";
@@ -243,7 +265,9 @@ namespace thecicadassong
             float drawH = sp.Bmp.Height * scale;
             float cx = Width * (slot == 0 ? 0.26f : 0.76f);
             float x = cx - (sp.Box.X + sp.Box.Width / 2f) * scale;
-            float y = Height * 0.04f - sp.Box.Y * scale;
+            float topOffset = s.Value.Key == "battler" ? 0.04f : 0.065f;
+
+            float y = Height * topOffset - sp.Box.Y * scale;
 
             bool dim = !string.IsNullOrEmpty(_speaker) && _speaker != s.Value.Key;
             float k = dim ? 0.6f : 1f;
