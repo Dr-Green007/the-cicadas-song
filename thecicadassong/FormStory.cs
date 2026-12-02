@@ -227,7 +227,7 @@ AddHud("В меню", 1034, (s, e) => ToMenu());
                 {
                     case Op.Bg: ChangeBackground(n.Text); _pos++; break;
                     case Op.Clear: ClearSprites(); _pos++; break;
-                    case Op.Show: ShowSprite(n.Who, n.Pose); _pos++; break;
+                    case Op.Show: ShowSprite(n.Who, n.Pose, n.Text); _pos++; break;
                     case Op.Hide: HideSprite(n.Who); _pos++; break;
                     case Op.Fx: ApplyFx(n.Text); _pos++; break;
                     case Op.Jump: _pos = n.Target; break;
@@ -325,9 +325,9 @@ AddHud("В меню", 1034, (s, e) => ToMenu());
             _stage.SetBackground(name);
         }
 
-        private void ShowSprite(string key, string pose)
+        private void ShowSprite(string key, string pose, string position = "")
         {
-            _stage.ShowSprite(key, pose);
+            _stage.ShowSprite(key, pose, position);
             SetStateSprite(key, pose);
         }
 

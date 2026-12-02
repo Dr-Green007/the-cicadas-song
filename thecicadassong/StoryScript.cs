@@ -93,7 +93,16 @@ namespace thecicadassong
             else if (cmd == "@show")
             {
                 var p = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                if (p.Length > 0) Add(Op.Show, who: p[0], pose: p.Length > 1 ? p[1] : "default");
+
+                if (p.Length > 0)
+                {
+                    Add(
+                        Op.Show,
+                        who: p[0],
+                        pose: p.Length > 1 ? p[1] : "default",
+                        text: p.Length > 2 ? p[2] : ""
+                    );
+                }
             }
             else if (cmd == "@hide") Add(Op.Hide, who: arg);
             else if (cmd == "@fx") Add(Op.Fx, text: arg);

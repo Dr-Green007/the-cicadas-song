@@ -118,24 +118,81 @@ namespace thecicadassong
         }
 
         // ---------- спрайты ----------
-        private static int SlotOf(string key) => key == "battler" ? 0 : 1;
 
-        public void ShowSprite(string key, string pose)
+        private static int GetSlotIndex(string position)
         {
-            _slots[SlotOf(key)] = (key, pose);
+            return position.ToLowerInvariant() switch
+            {
+                "farleft" => 0,
+                "left" => 1,
+                "center" => 2,
+                "right" => 3,
+                "farright" => 4,
+                _ => -1
+            };
+        }
+
+        private int FindSpriteSlot(string key)
+        {
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i]?.Key == key)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        private int FindFreeSlot(string key)
+        {
+            int[] order = key == "battler"
+                ? new[] { 1, 0, 2, 3, 4 }
+                : new[] { 3, 4, 2, 1, 0 };
+
+            foreach (int i in order)
+            {
+                if (!_slots[i].HasValue)
+                    return i;
+            }
+
+            return -1;
+        }
+
+        public void ShowSprite(string key, string pose, string position = "")
+        {
+            int oldSlot = FindSpriteSlot(key);
+
+            int slot = string.IsNullOrWhiteSpace(position)
+                ? (oldSlot >= 0 ? oldSlot : FindFreeSlot(key))
+                : GetSlotIndex(position);
+
+            if (slot < 0)
+                return;
+
+            if (oldSlot >= 0 && oldSlot != slot)
+                _slots[oldSlot] = null;
+
+            _slots[slot] = (key, pose);
+
             Rebuild();
         }
 
         public void HideSprite(string key)
         {
-            int slot = SlotOf(key);
-            if (_slots[slot]?.Key == key) { _slots[slot] = null; Rebuild(); }
+            int slot = FindSpriteSlot(key);
+
+            if (slot >= 0)
+            {
+                _slots[slot] = null;
+                Rebuild();
+            }
         }
 
         public void ClearSprites()
         {
-            _slots[0] = null;
-            _slots[1] = null;
+            for (int i = 0; i < _slots.Length; i++)
+                _slots[i] = null;
+
             Rebuild();
         }
 
@@ -218,8 +275,10 @@ namespace thecicadassong
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 DrawBackground(g);
-                DrawSlot(g, 0);
-                DrawSlot(g, 1);
+                for (int i = 0; i < _slots.Length; i++)
+                {
+                    DrawSlot(g, i);
+                }
             }
             Invalidate();
         }
@@ -259,7 +318,13 @@ namespace thecicadassong
             if (sp == null) return;
 
             // Считаем количество отображаемых персонажей
-            int visibleCount = _slots.Count(x => x.HasValue);
+            int visibleCount = 0;
+
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].HasValue)
+                    visibleCount++;
+            }
 
             // Уменьшаем масштаб при большом количестве персонажей
             float crowdScale = visibleCount switch
@@ -275,7 +340,7 @@ namespace thecicadassong
             float scale = Height * hFactor * crowdScale / sp.Bmp.Height;
             float drawW = sp.Bmp.Width * scale;
             float drawH = sp.Bmp.Height * scale;
-            float cx = Width * (slot == 0 ? 0.26f : 0.76f);
+            float cx = Width * SlotCenters[slot];
             float x = cx - (sp.Box.X + sp.Box.Width / 2f) * scale;
             float topOffset = s.Value.Key == "battler" ? 0.04f : 0.065f;
 
