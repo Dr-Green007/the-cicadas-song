@@ -258,9 +258,21 @@ namespace thecicadassong
             var sp = LoadSprite(s.Value.Key, s.Value.Pose);
             if (sp == null) return;
 
-            // Голова у обоих примерно одного размера: у Баттлера спрайт длиннее, поэтому он крупнее по высоте
+            // Считаем количество отображаемых персонажей
+            int visibleCount = _slots.Count(x => x.HasValue);
+
+            // Уменьшаем масштаб при большом количестве персонажей
+            float crowdScale = visibleCount switch
+            {
+                <= 2 => 1.0f,
+                3 => 0.90f,
+                4 => 0.82f,
+                _ => 0.75f
+            };
+
+            // Индивидуальный размер Баттлера сохраняется
             float hFactor = s.Value.Key == "battler" ? 1.22f : 0.78f;
-            float scale = Height * hFactor / sp.Bmp.Height;
+            float scale = Height * hFactor * crowdScale / sp.Bmp.Height;
             float drawW = sp.Bmp.Width * scale;
             float drawH = sp.Bmp.Height * scale;
             float cx = Width * (slot == 0 ? 0.26f : 0.76f);
