@@ -16,13 +16,26 @@ namespace thecicadassong
             ["Ламбдадельта"] = "lam",
             ["Шаннон"] = "shannon",
             ["Нацухи"] = "natsuhi",
-            ["Энджи"] = "ange",
+            ["Энджи"] = "enj",
+            ["Анге"] = "enj",
+            ["Вергилия"] = "wal",
+            ["Хидэёси"] = "hid",
+            ["Эва"] = "eva",
+            ["Краус"] = "kla",
+            ["Джордж"] = "geo",
+            ["Рудольф"] = "rud",
         };
 
         private static readonly Dictionary<string, string> TrustNames = new()
         {
-            ["Maria"] = "Мария", ["Jessica"] = "Джессика", ["Rosa"] = "Роза", ["George"] = "Джордж",
-            ["Shannon"] = "Шаннон", ["Genji"] = "Генджи", ["Virgilia"] = "Вергилия", ["Ange"] = "Анге",
+            ["Maria"] = "Мария",
+            ["Jessica"] = "Джессика",
+            ["Rosa"] = "Роза",
+            ["George"] = "Джордж",
+            ["Shannon"] = "Шаннон",
+            ["Genji"] = "Генджи",
+            ["Virgilia"] = "Вергилия",
+            ["Ange"] = "Анге",
             ["Rudolf"] = "Рудольф",
         };
 
@@ -92,14 +105,14 @@ namespace thecicadassong
             _stage.Click += (s, e) => Advance();
             _stage.Controls.Add(_dialog);
 
-           AddHud("Сохранить", 650, (s, e) => SaveUi.Save(_state));
-AddHud("Загрузить", 778, (s, e) => LoadFromSave());
-AddHud("Настройки", 906, (s, e) =>
-{
-    using var f = new SettingsForm();
-    f.ShowDialog(this);
-});
-AddHud("В меню", 1034, (s, e) => ToMenu());
+            AddHud("Сохранить", 650, (s, e) => SaveUi.Save(_state));
+            AddHud("Загрузить", 778, (s, e) => LoadFromSave());
+            AddHud("Настройки", 906, (s, e) =>
+            {
+                using var f = new SettingsForm();
+                f.ShowDialog(this);
+            });
+            AddHud("В меню", 1034, (s, e) => ToMenu());
 
             _hud.AutoSize = true;
             _hud.BackColor = Color.FromArgb(140, 0, 0, 0);
@@ -231,6 +244,11 @@ AddHud("В меню", 1034, (s, e) => ToMenu());
                     case Op.Hide: HideSprite(n.Who); _pos++; break;
                     case Op.Fx: ApplyFx(n.Text); _pos++; break;
                     case Op.Jump: _pos = n.Target; break;
+                    case Op.Cond:
+                        // блок @when: если флаг не совпал, перепрыгиваем через него
+                        _state.Flags.TryGetValue(n.Who, out int flagValue);
+                        if (flagValue == Num(n.Text)) _pos++; else _pos = n.Target;
+                        break;
                     case Op.End: EndChapter(); return;
                     default: _pos++; break;
                 }
@@ -439,31 +457,36 @@ AddHud("В меню", 1034, (s, e) => ToMenu());
                 switch (t[0].ToLowerInvariant())
                 {
                     case "will":
-                    {
-                        int d = Num(t[1]);
-                        _state.Will = Math.Max(1, _state.Will + d);   // воля не ниже 1
-                        shown.Add("Воля " + Fmt(d));
-                        break;
-                    }
+                        {
+                            int d = Num(t[1]);
+                            _state.Will = Math.Max(1, _state.Will + d);   // воля не ниже 1
+                            shown.Add("Воля " + Fmt(d));
+                            break;
+                        }
                     case "faith":
-                    {
-                        int d = Num(t[1]);
-                        _state.Faith += d;
-                        shown.Add("Вера " + Fmt(d));
-                        break;
-                    }
+                        {
+                            int d = Num(t[1]);
+                            _state.Faith += d;
+                            shown.Add("Вера " + Fmt(d));
+                            break;
+                        }
                     case "theories":
-                    {
-                        int d = Num(t[1]);
-                        _state.Theories += d;
-                        shown.Add("Теории " + Fmt(d));
-                        break;
-                    }
+                        {
+                            int d = Num(t[1]);
+                            _state.Theories += d;
+                            shown.Add("Теории " + Fmt(d));
+                            break;
+                        }
                     case "q":
                         {
                             int q = Num(t[1]);
                             if (!_state.OpenQuestions.Contains(q)) _state.OpenQuestions.Add(q);
                             shown.Add("Журнал вопросов: №" + q);
+                            break;
+                        }
+                    case "flag":
+                        {
+                            if (t.Length >= 3) _state.Flags[t[1]] = Num(t[2]);
                             break;
                         }
                     case "trust":
@@ -593,7 +616,8 @@ AddHud("В меню", 1034, (s, e) => ToMenu());
             string? nextChapter = _chapterId switch
             {
                 "chapter1" => "chapter2",
-                "chapter2" => null,
+                "chapter2" => "chapter3",
+                "chapter3" => null,
                 _ => null
             };
 

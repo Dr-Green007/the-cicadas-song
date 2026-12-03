@@ -3,29 +3,30 @@ using System.Text.RegularExpressions;
 
 namespace thecicadassong
 {
-    public enum Op { Say, Narr, Thought, Poem, System, Board, Loc, Choice, Bg, Clear, Show, Hide, Fx, Jump, End }
+    public enum Op { Say, Narr, Thought, Poem, System, Board, Loc, Choice, Bg, Clear, Show, Hide, Fx, Jump, Cond, End }
 
-    // Один шаг сценария
+    //Один шаг сценария
     public class Node
     {
         public Op Kind;
         public string Who = "";
         public string Pose = "";
         public string Text = "";
-        public int Target;                          // для Jump: индекс узла, куда прыгнуть
-        public List<string> Options = new();        // для Choice: подписи кнопок
-        public List<int> Targets = new();           // для Choice: индекс первого узла каждой ветки
+        public int Target;                          //для Jump
+        public List<string> Options = new();        //для Choice
+        public List<int> Targets = new();           //для Choice
 
-        // Эти узлы ждут клика игрока, остальные выполняются сразу
+        //Эти узлы ждут клика игрока
         public bool IsBlocking =>
             Kind is Op.Say or Op.Narr or Op.Thought or Op.Poem or Op.System or Op.Board or Op.Loc or Op.Choice;
     }
 
-    // Читает текстовый сценарий (Assets/story/chapterN.txt) в плоский список узлов
     public class StoryScript
     {
         public string Title = "";
         public List<Node> Nodes = new();
+
+        private readonly Stack<Node> _whens = new();
 
         private sealed class ChoiceCtx
         {
@@ -47,7 +48,7 @@ namespace thecicadassong
             foreach (var raw in lines)
             {
                 var line = raw.Trim().TrimStart('\uFEFF');
-                if (line.Length == 0 || line[0] == '#') continue;   // пустые и комментарии
+                if (line.Length == 0 || line[0] == '#') continue;   //пустые и комментарии
 
                 if (line[0] == '@')
                 {
@@ -123,12 +124,21 @@ namespace thecicadassong
                 var ctx = stack.Peek();
                 if (ctx.Choice.Options.Count > 0)
                 {
-                    // конец предыдущей ветки: прыжок в точку схождения (адрес допишем в @endchoice)
                     var jump = Add(Op.Jump);
                     ctx.Jumps.Add(jump);
                 }
                 ctx.Choice.Options.Add(arg);
                 ctx.Choice.Targets.Add(Nodes.Count);
+            }
+            else if (cmd == "@when")
+            {
+                var p = arg.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (p.Length >= 2)
+                    _whens.Push(Add(Op.Cond, who: p[0], text: p[1]));
+            }
+            else if (cmd == "@endwhen")
+            {
+                if (_whens.Count > 0) _whens.Pop().Target = Nodes.Count;
             }
             else if (cmd == "@endchoice")
             {

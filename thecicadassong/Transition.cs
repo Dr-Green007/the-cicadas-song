@@ -19,6 +19,9 @@ namespace thecicadassong
                 case "chapter2":
                     next = new FormStory(state, "chapter2");
                     break;
+                case "chapter3":
+                    next = new FormStory(state, "chapter3");
+                    break;
                 case "splash":
                     next = new FormPrologue(state);   //заставка
                     break;
