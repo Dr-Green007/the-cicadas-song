@@ -169,5 +169,12 @@ ORDER BY duration_seconds ASC, id ASC";
                     "Ошибка БД", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+        // о разрабочтиках
+        private void developers_Click(object sender, EventArgs e)
+        {
+            DevelopersForm devs = new DevelopersForm(this);
+            this.Hide();
+            devs.Show();
+        }
     }
 }

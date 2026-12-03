@@ -87,6 +87,7 @@
             developers.Size = new Size(340, 38);
             developers.TabIndex = 3;
             developers.Text = "О разработчиках";
+            developers.Click += developers_Click;
             // 
             // settings
             // 
