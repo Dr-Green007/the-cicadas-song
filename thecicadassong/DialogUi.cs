@@ -27,7 +27,16 @@ namespace thecicadassong
             2 => (Color.FromArgb(215, 72, 54, 16), Color.FromArgb(225, 34, 24, 8)),
             3 => (Color.FromArgb(215, 22, 44, 60), Color.FromArgb(225, 10, 22, 32)),
             4 => (Color.FromArgb(205, 38, 48, 92), Color.FromArgb(218, 18, 22, 52)),
+            5 => (Color.FromArgb(235, 8, 8, 8), Color.FromArgb(245, 28, 0, 0)),
+            6 => (Color.FromArgb(235, 5, 10, 18), Color.FromArgb(245, 0, 24, 55)),
             _ => (Color.FromArgb(205, 90, 28, 48), Color.FromArgb(220, 42, 12, 28)),
+        };
+
+        private Color ThemeTextColor() => _theme switch
+        {
+            5 => Color.FromArgb(255, 255, 75, 75),
+            6 => Color.FromArgb(255, 90, 180, 255),
+            _ => Color.White
         };
         public bool IsTyping => _shown < _total;
 
@@ -96,11 +105,13 @@ namespace thecicadassong
             return result;
         }
 
-        private static void DrawText(Graphics g, string s, Font f, float x, float y)
+        private static void DrawText(Graphics g, string s, Font f, float x, float y, Color textColor)
         {
             using var shadow = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
             g.DrawString(s, f, shadow, x + 2, y + 2, Sf);
-            g.DrawString(s, f, Brushes.White, x, y, Sf);
+
+            using var textBrush = new SolidBrush(textColor);
+            g.DrawString(s, f, textBrush, x, y, Sf);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -130,7 +141,7 @@ namespace thecicadassong
             if (Speaker.Length > 0)
             {
                 using var nameFont = new Font(Font.FontFamily, Font.Size + 3f, FontStyle.Regular);
-                DrawText(g, Speaker, nameFont, PadX - 10, y);
+                DrawText(g, Speaker, nameFont, PadX - 10, y, ThemeTextColor());
                 y += nameFont.GetHeight(g) + 12;
             }
 
@@ -142,7 +153,7 @@ namespace thecicadassong
                 if (left <= 0) break;
                 string part = l.Length <= left ? l : l.Substring(0, left);
                 left -= part.Length;
-                DrawText(g, part, Font, PadX, y);
+                DrawText(g, part, Font, PadX, y, ThemeTextColor());
                 lastX = PadX + g.MeasureString(part, Font, int.MaxValue, Sf).Width;
                 lastY = y;
                 y += lh;

@@ -8,7 +8,13 @@ namespace thecicadassong
 {
     public static class Transition
     {
-        public static void Open(string sceneId, GameState state, Form? current = null)
+        public static void Open(
+            string sceneId,
+            GameState state,
+            Form? current = null,
+            string? chapterTitle = null,
+            string? nextSceneId = null,
+            string? backgroundFileName = null)
         {
             Form next;
             switch (sceneId)
@@ -22,8 +28,16 @@ namespace thecicadassong
                 case "chapter3":
                     next = new FormStory(state, "chapter3");
                     break;
+                case "chapter4":
+                    next = new FormStory(state, "chapter4");
+                    break;
                 case "splash":
-                    next = new FormPrologue(state);   //заставка
+                    next = new FormPrologue(
+                        state,
+                        chapterTitle ?? "Глава 1. Легенда Золотой Ведьмы",
+                        nextSceneId ?? "chapter1",
+                        backgroundFileName ?? "prologue_background.png"
+                    );
                     break;
                 case "prologue":
                     next = new FormPrologue01(state); //сцена с кнопками

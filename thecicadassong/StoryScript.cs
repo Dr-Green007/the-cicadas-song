@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace thecicadassong
 {
-    public enum Op { Say, Narr, Thought, Poem, System, Board, Loc, Choice, Bg, Clear, Show, Hide, Fx, Jump, Cond, End }
+    public enum Op { Say, Narr, Thought, Poem, System, Board, Loc, Choice, Bg, Clear, Show, Hide, Fx, Jump, Cond, End, Red, Blue, If }
 
     //Один шаг сценария
     public class Node
@@ -18,7 +18,7 @@ namespace thecicadassong
 
         //Эти узлы ждут клика игрока
         public bool IsBlocking =>
-            Kind is Op.Say or Op.Narr or Op.Thought or Op.Poem or Op.System or Op.Board or Op.Loc or Op.Choice;
+    Kind is Op.Say or Op.Narr or Op.Thought or Op.Poem or Op.System or Op.Board or Op.Loc or Op.Choice or Op.Red or Op.Blue;
     }
 
     public class StoryScript
@@ -27,7 +27,11 @@ namespace thecicadassong
         public List<Node> Nodes = new();
 
         private readonly Stack<Node> _whens = new();
-
+        private sealed class IfCtx
+        {
+            public Node Condition = null!;
+            public Node? EndJump;
+        }
         private sealed class ChoiceCtx
         {
             public Node Choice = null!;
@@ -44,6 +48,7 @@ namespace thecicadassong
         {
             var script = new StoryScript();
             var stack = new Stack<ChoiceCtx>();
+            var ifStack = new Stack<IfCtx>();
 
             foreach (var raw in lines)
             {
@@ -52,7 +57,7 @@ namespace thecicadassong
 
                 if (line[0] == '@')
                 {
-                    script.ParseCommand(line, stack);
+                    script.ParseCommand(line, stack, ifStack);
                 }
                 else if (line[0] == '~')
                 {
@@ -82,7 +87,7 @@ namespace thecicadassong
             return n;
         }
 
-        private void ParseCommand(string line, Stack<ChoiceCtx> stack)
+        private void ParseCommand(string line, Stack<ChoiceCtx> stack, Stack<IfCtx> ifStack)
         {
             int sp = line.IndexOf(' ');
             string cmd = (sp < 0 ? line : line.Substring(0, sp)).ToLowerInvariant();
@@ -111,6 +116,42 @@ namespace thecicadassong
             else if (cmd == "@system") Add(Op.System, text: arg);
             else if (cmd == "@board") Add(Op.Board, text: arg);
             else if (cmd == "@narr") Add(Op.Narr, text: arg);
+
+            else if (cmd == "@red") Add(Op.Red, text: arg);
+            else if (cmd == "@blue") Add(Op.Blue, text: arg);
+
+            else if (cmd == "@if")
+            {
+                var condition = Add(Op.If, text: arg);
+                ifStack.Push(new IfCtx { Condition = condition });
+            }
+            else if (cmd == "@else")
+            {
+                if (ifStack.Count == 0)
+                    throw new FormatException("@else без соответствующего @if.");
+
+                var ctx = ifStack.Peek();
+
+                if (ctx.EndJump != null)
+                    throw new FormatException("Для одного @if найдено больше одного @else.");
+
+                ctx.EndJump = Add(Op.Jump);
+                ctx.Condition.Target = Nodes.Count;
+            }
+            else if (cmd == "@endif")
+            {
+                if (ifStack.Count == 0)
+                    throw new FormatException("@endif без соответствующего @if.");
+
+                var ctx = ifStack.Pop();
+                int end = Nodes.Count;
+
+                if (ctx.EndJump != null)
+                    ctx.EndJump.Target = end;
+                else
+                    ctx.Condition.Target = end;
+            }
+
             else if (cmd == "@poem") Add(Op.Poem, text: arg);
             else if (cmd == "@end") Add(Op.End);
             else if (cmd == "@choice")

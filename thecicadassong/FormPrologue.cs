@@ -19,21 +19,36 @@ namespace thecicadassong
         }
 
         private GameState _state;
+        private string _nextSceneId = "chapter1";
 
         private int brightness = 0;
         private bool fadingIn = true;
 
         private const int Step = 3;
-
         public FormPrologue() : this(new GameState()) { }
 
-        public FormPrologue(GameState state)
-        {
+public FormPrologue(GameState state)
+    : this(
+        state,
+        "Глава 1. Легенда Золотой Ведьмы",
+        "chapter1",
+        "prologue_background.png")
+{
+}
+
+public FormPrologue(
+    GameState state,
+    string chapterTitle,
+    string nextSceneId,
+    string backgroundFileName)
+{
             InitializeComponent();
 
             _state = state ?? new GameState();
-            // Текст вступительной заставки
-            prologue_text.Text = "Глава 1. Легенда Золотой Ведьмы";
+            _nextSceneId = nextSceneId;
+
+            // Текст заставки
+            prologue_text.Text = chapterTitle;
 
             // Настройка отображения
             prologue_text.Size = new Size(750, 80);
@@ -47,11 +62,11 @@ namespace thecicadassong
             );
             // Загружаем фоновое изображение
             string bgPath = Path.Combine(
-                AppContext.BaseDirectory,
-                "Assets",
-                "bg",
-                "prologue_background.png"
-            );
+     AppContext.BaseDirectory,
+     "Assets",
+     "bg",
+     backgroundFileName
+ );
 
             if (File.Exists(bgPath))
             {
@@ -64,7 +79,7 @@ namespace thecicadassong
             else
             {
                 MessageBox.Show(
-                    "Не удалось найти фоновое изображение:\n" + bgPath,
+                    "Не удалось найти изображение заставки:\n" + bgPath,
                     "Ошибка загрузки"
                 );
             }
@@ -106,7 +121,7 @@ namespace thecicadassong
                     timer1.Stop();
 
                     // Переход к игровой сцене
-                    Transition.Open("chapter1", _state, this);
+                    Transition.Open(_nextSceneId, _state, this);
                     return;
                 }
             }

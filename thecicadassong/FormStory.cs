@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Linq;
 
 namespace thecicadassong
 {
@@ -51,6 +52,7 @@ namespace thecicadassong
         private Node? _choiceNode;
         private int _pos;
         private bool _waitingChoice;
+        private bool _skipToChoice;
         private bool _ending;
 
         // Убирает мерцание
@@ -105,14 +107,15 @@ namespace thecicadassong
             _stage.Click += (s, e) => Advance();
             _stage.Controls.Add(_dialog);
 
-            AddHud("Сохранить", 650, (s, e) => SaveUi.Save(_state));
-            AddHud("Загрузить", 778, (s, e) => LoadFromSave());
-            AddHud("Настройки", 906, (s, e) =>
+            AddHud("Сохранить", 530, (s, e) => SaveUi.Save(_state));
+            AddHud("Загрузить", 650, (s, e) => LoadFromSave());
+            AddHud("Настройки", 770, (s, e) =>
             {
                 using var f = new SettingsForm();
                 f.ShowDialog(this);
             });
-            AddHud("В меню", 1034, (s, e) => ToMenu());
+            AddHud("Пропустить", 890, (s, e) => SkipToChoice());
+            AddHud("В меню", 1010, (s, e) => ToMenu());
 
             _hud.AutoSize = true;
             _hud.BackColor = Color.FromArgb(140, 0, 0, 0);
@@ -234,7 +237,20 @@ namespace thecicadassong
                 if (_pos < 0 || _pos >= nodes.Count) { EndChapter(); return; }
 
                 var n = nodes[_pos];
-                if (n.IsBlocking) { ShowNode(n); return; }
+
+                if (n.IsBlocking)
+                {
+                    // При пропуске игнорируем текст, но останавливаемся на выборе
+                    if (_skipToChoice && n.Kind != Op.Choice)
+                    {
+                        _pos++;
+                        continue;
+                    }
+
+                    _skipToChoice = false;
+                    ShowNode(n);
+                    return;
+                }
 
                 switch (n.Kind)
                 {
@@ -248,6 +264,9 @@ namespace thecicadassong
                         // блок @when: если флаг не совпал, перепрыгиваем через него
                         _state.Flags.TryGetValue(n.Who, out int flagValue);
                         if (flagValue == Num(n.Text)) _pos++; else _pos = n.Target;
+                        break;
+                    case Op.If:
+                        _pos = EvaluateCondition(n.Text) ? _pos + 1 : n.Target;
                         break;
                     case Op.End: EndChapter(); return;
                     default: _pos++; break;
@@ -316,6 +335,18 @@ namespace thecicadassong
                 case Op.Choice:
                     ShowChoice(n);
                     break;
+
+                case Op.Red:
+                    _dialog.Theme = 5;
+                    _stage.Speaker = "";
+                    _dialog.SetMessage("КРАСНАЯ ПРАВДА", n.Text);
+                    break;
+
+                case Op.Blue:
+                    _dialog.Theme = 6;
+                    _stage.Speaker = "";
+                    _dialog.SetMessage("СИНЯЯ ПРАВДА", n.Text);
+                    break;
             }
         }
 
@@ -331,6 +362,15 @@ namespace thecicadassong
             }
 
             _pos++;
+            Run();
+        }
+        // Пропуск текста до ближайшего выбора
+        private void SkipToChoice()
+        {
+            if (_waitingChoice || _script.Nodes.Count == 0 || _ending)
+                return;
+
+            _skipToChoice = true;
             Run();
         }
 
@@ -441,7 +481,67 @@ namespace thecicadassong
 
         //параметры
         private static int Num(string s) =>
-            int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? v : 0;
+     int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var v) ? v : 0;
+
+        // Проверка групп условий
+        private bool EvaluateCondition(string expression)
+        {
+            var orGroups = expression.Split(
+                new[] { "||" },
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+            );
+
+            foreach (string orGroup in orGroups)
+            {
+                var andParts = orGroup.Split(
+                    new[] { "&&" },
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+                );
+
+                bool allTrue = andParts.Length > 0 &&
+                               andParts.All(EvaluateSimpleCondition);
+
+                if (allTrue)
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Проверка одного условия
+        private bool EvaluateSimpleCondition(string expression)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(
+                expression,
+                @"^\s*(will|faith|theories)\s*(>=|<=|==|!=|>|<)\s*(-?\d+)\s*$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase
+            );
+
+            if (!match.Success)
+                return false;
+
+            int actual = match.Groups[1].Value.ToLowerInvariant() switch
+            {
+                "will" => _state.Will,
+                "faith" => _state.Faith,
+                "theories" => _state.Theories,
+                _ => 0
+            };
+
+            string op = match.Groups[2].Value;
+            int expected = Num(match.Groups[3].Value);
+
+            return op switch
+            {
+                ">" => actual > expected,
+                "<" => actual < expected,
+                ">=" => actual >= expected,
+                "<=" => actual <= expected,
+                "==" => actual == expected,
+                "!=" => actual != expected,
+                _ => false
+            };
+        }
 
         private static string Fmt(int d) => d >= 0 ? "+" + d : "−" + Math.Abs(d);
 
@@ -611,20 +711,47 @@ namespace thecicadassong
         // Завершение главы
         private void EndChapter()
         {
+            _skipToChoice = false;
             if (_ending) return;
 
             string? nextChapter = _chapterId switch
             {
                 "chapter1" => "chapter2",
                 "chapter2" => "chapter3",
-                "chapter3" => null,
+                "chapter3" => "chapter4",
+                "chapter4" => null,
                 _ => null
             };
 
             if (nextChapter != null)
             {
                 _ending = true;
-                LoadChapterInSameForm(nextChapter);
+
+                string chapterTitle = nextChapter switch
+                {
+                    "chapter2" => "Глава 2",
+                    "chapter3" => "Глава 3",
+                    "chapter4" => "Глава 4. Союз Золотой Ведьмы",
+                    _ => "Новая глава"
+                };
+
+                string backgroundFileName = nextChapter switch
+                {
+                    "chapter2" => "chapter2_background.png",
+                    "chapter3" => "chapter3_background.png",
+                    "chapter4" => "chapter4_background.png",
+                    _ => "prologue_background.png"
+                };
+
+                Transition.Open(
+                    "splash",
+                    _state,
+                    this,
+                    chapterTitle,
+                    nextChapter,
+                    backgroundFileName
+                );
+
                 return;
             }
 
