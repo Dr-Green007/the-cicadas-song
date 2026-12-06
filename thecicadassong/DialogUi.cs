@@ -185,12 +185,12 @@ namespace thecicadassong
         public HudButton()
         {
             SetStyle(ControlStyles.SupportsTransparentBackColor |
-                     ControlStyles.UserPaint |
-                     ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.ResizeRedraw, true);
-            BackColor = Color.Transparent;
-            Cursor = Cursors.Hand;
-            TabStop = false;
+         ControlStyles.UserPaint |
+         ControlStyles.AllPaintingInWmPaint |
+         ControlStyles.OptimizedDoubleBuffer |
+         ControlStyles.ResizeRedraw, true);
+
+            DoubleBuffered = true;
         }
 
         protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }

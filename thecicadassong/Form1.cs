@@ -59,7 +59,12 @@ namespace thecicadassong
         private void newgame_Click(object? sender, EventArgs e)
         {
             var state = new GameState();
-            Transition.Open("splash", state, this);   //заставка
+
+            // Запускаем таймер нового прохождения
+            state.Clock.Reset();
+            state.Clock.Start();
+
+            Transition.Open("splash", state, this); // заставка
         }
 
         //ЗАГРУЗИТЬ ИГРУ

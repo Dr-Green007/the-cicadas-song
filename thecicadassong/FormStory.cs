@@ -723,6 +723,7 @@ namespace thecicadassong
                 _ => null
             };
 
+            // Если есть следующая глава — открываем заставку перехода
             if (nextChapter != null)
             {
                 _ending = true;
@@ -755,16 +756,21 @@ namespace thecicadassong
                 return;
             }
 
+            // Если главы закончились — останавливаем таймер
             _ending = true;
 
-            MessageBox.Show(
-                $"{_script.Title}\n\nГлава завершена. Продолжение следует.",
-                "Песнь цикад",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
+            _state.Clock.Stop();
+
+            TimeSpan finalTime = _state.Clock.Elapsed;
+
+            // Открываем форму результатов
+            using (var result = new FormResult(_state, finalTime))
+            {
+                result.ShowDialog(this);
+            }
 
             GoToMenu();
         }
+
     }
 }
