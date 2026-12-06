@@ -183,7 +183,7 @@ namespace thecicadassong
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
-            // Если не осталось видимых окон (главное меню скрыто), завершаем процесс
+            //Если не осталось видимых окон (главное меню скрыто), завершаем процесс
             if (Application.OpenForms.Cast<Form>().All(f => !f.Visible))
                 Application.Exit();
         }
@@ -226,8 +226,8 @@ namespace thecicadassong
             if (parts.Length == 2) _stage.ShowSprite(parts[0], parts[1]);
         }
 
-        // выполнение сценария
-        // Выполняет узлы подряд, пока не дойдёт до того, что ждёт клика игрока
+        //выполнение сценария
+        //Выполняет узлы подряд, пока не дойдёт до того, что ждёт клика игрока
         private void Run()
         {
             var nodes = _script.Nodes;
