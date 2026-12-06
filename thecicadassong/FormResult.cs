@@ -15,7 +15,10 @@ namespace thecicadassong
 
         // Используй безопасное хранение данных подключения.
         // Не помещай пароль SQL Server в распространяемый клиентский exe.
-        private const string ConnString = "ВСТАВЬ СЮДА СТРОКУ ПОДКЛЮЧЕНИЯ";
+        private const string ConnString =
+    "Server=153.52.95.81,1433;Database=sessions_db;" +
+    "User ID=game_user;Password=1234;" +
+    "Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
 
         public FormResult(GameState state, TimeSpan finalTime)
         {

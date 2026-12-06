@@ -45,7 +45,10 @@ namespace thecicadassong
             SetStyle(ControlStyles.SupportsTransparentBackColor |
                      ControlStyles.UserPaint |
                      ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer |
                      ControlStyles.ResizeRedraw, true);
+
+            DoubleBuffered = true;
             BackColor = Color.Transparent;
             Cursor = Cursors.Hand;
 

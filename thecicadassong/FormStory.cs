@@ -57,17 +57,6 @@ namespace thecicadassong
         private bool _skipToChoice;
         private bool _ending;
 
-        // Убирает мерцание
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                var cp = base.CreateParams;
-                cp.ExStyle |= 0x02000000;   // WS_EX_COMPOSITED
-                return cp;
-            }
-        }
-
         public FormStory() : this(new GameState(), "chapter1") { }
 
         public FormStory(GameState state, string chapterId = "chapter1")
