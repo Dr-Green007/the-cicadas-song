@@ -19,13 +19,13 @@ namespace thecicadassong
             }
         }
         private GameState _state;
+        private HudScaler? _scaler;
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
             if (Application.OpenForms.Cast<Form>().All(f => !f.Visible))
                 Application.Exit();
         }
-        //реплики по порядку: (кто говорит, текст). Пустое имя = рассказчик
         private readonly (string Speaker, string Text)[] _pages =
         {
             ("", "Октябрь 1986 года.\nОстров Роккэндзима.\nВдали от материка, на скале над морем, стоит поместье рода Усиромия.\nВ этом году тайфун придёт раньше, чем семья успеет разъехаться."),
@@ -42,6 +42,13 @@ namespace thecicadassong
 
             DoubleBuffered = true;
             KeyPreview = true;
+
+            var scaler = new HudScaler(this, dialog, new[] { btnSave, btnLoad, btnSettings, btnMenu });
+            _scaler = scaler;
+            Load += (s, e) => scaler.Capture();
+            DisplaySettings.Attach(this);
+            Load += (s, e) => scaler.Apply();
+
             KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter)
@@ -55,18 +62,23 @@ namespace thecicadassong
             ShowPage();
         }
 
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            _scaler?.Apply();
+        }
+
         private void ShowPage()
         {
             var p = _pages[_pageIndex];
             dialog.SetMessage(p.Speaker, p.Text);
         }
 
-        // ДАЛЬШЕ (клик, пробел, Enter)
         private void Advance()
         {
             if (dialog.IsTyping)
             {
-                dialog.Complete();   // первый клик допечатывает текст
+                dialog.Complete();
                 return;
             }
 

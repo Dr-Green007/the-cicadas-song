@@ -12,6 +12,14 @@ namespace thecicadassong
     "User ID=game_user;Password=1234;" +
     "Encrypt=True;TrustServerCertificate=True;Connection Timeout=15;";
         private GameState _state = new();
+
+        private readonly Image _menuBg;
+        private readonly Dictionary<Control, (Rectangle Bounds, Font Font)> _design = new();
+        private Size _designClient;
+        private Rectangle _canvas;
+        private bool _designReady;
+        private float _lastScale = -1f;
+        private List<Font> _scaledFonts = new();
         //Паслхалка для Алексея Фомина
         private void butterfly_Click(object? sender, EventArgs e)
         {
@@ -31,9 +39,79 @@ namespace thecicadassong
         {
             InitializeComponent();
             DoubleBuffered = true;
-            BackgroundImage = Properties.Resources.menu_bg;
-            BackgroundImageLayout = ImageLayout.Stretch;
+            _menuBg = Properties.Resources.menu_bg;
             // а тут ничего нету (почти)
+            Load += (s, e) => CaptureDesign();
+            DisplaySettings.Attach(this);
+            Load += (s, e) => LayoutMenu();
+            FormClosed += (s, e) =>
+            {
+                foreach (var f in _scaledFonts) f.Dispose();
+                _scaledFonts.Clear();
+            };
+        }
+
+        private void CaptureDesign()
+        {
+            _designClient = ClientSize;
+            foreach (Control c in Controls) _design[c] = (c.Bounds, c.Font);
+            _designReady = true;
+        }
+
+        private void LayoutMenu()
+        {
+            if (!_designReady || ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+
+            float s = Math.Min((float)ClientSize.Width / _designClient.Width,
+                               (float)ClientSize.Height / _designClient.Height);
+            int cw = (int)Math.Round(_designClient.Width * s);
+            int ch = (int)Math.Round(_designClient.Height * s);
+            int ox = (ClientSize.Width - cw) / 2, oy = (ClientSize.Height - ch) / 2;
+            _canvas = new Rectangle(ox, oy, cw, ch);
+
+            bool scaleChanged = Math.Abs(s - _lastScale) > 0.001f;
+            var newFonts = new List<Font>();
+
+            SuspendLayout();
+            foreach (var kv in _design)
+            {
+                var c = kv.Key;
+                var (b, baseFont) = kv.Value;
+                c.Bounds = new Rectangle(
+                    ox + (int)Math.Round(b.X * s), oy + (int)Math.Round(b.Y * s),
+                    (int)Math.Round(b.Width * s), (int)Math.Round(b.Height * s));
+
+                if (scaleChanged && c is MenuButton)
+                {
+                    var nf = new Font(baseFont.FontFamily, baseFont.SizeInPoints * s,
+                                      baseFont.Style, GraphicsUnit.Point, baseFont.GdiCharSet);
+                    c.Font = nf;
+                    newFonts.Add(nf);
+                }
+            }
+            ResumeLayout(false);
+
+            if (scaleChanged)
+            {
+                foreach (var f in _scaledFonts) f.Dispose();
+                _scaledFonts = newFonts;
+                _lastScale = s;
+            }
+            Invalidate();
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            LayoutMenu();
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Color.Black);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(_menuBg, _designReady ? _canvas : ClientRectangle);
         }
 
         //Музыка включается, когда форма видна, и выключается, когда скрыта

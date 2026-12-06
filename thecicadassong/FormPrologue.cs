@@ -87,6 +87,28 @@ public FormPrologue(
             // Настраиваем текст
             prologue_text.BackColor = Color.Transparent;
             prologue_text.ForeColor = Color.Black;
+
+            DisplaySettings.Attach(this);
+        }
+
+        private float _titleScale = -1f;
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            if (prologue_text == null) return;
+
+            float k = DisplaySettings.ScaleOf(this);
+            if (Math.Abs(k - _titleScale) > 0.01f)
+            {
+                _titleScale = k;
+                var old = prologue_text.Font;
+                prologue_text.Font = new Font("Georgia", 22 * k, FontStyle.Bold);
+                old.Dispose();
+            }
+            prologue_text.Location = new Point(
+                (ClientSize.Width - prologue_text.Width) / 2,
+                (ClientSize.Height - prologue_text.Height) / 2);
         }
 
         private void FormPrologue_Load(object sender, EventArgs e)

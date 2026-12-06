@@ -49,6 +49,8 @@ namespace thecicadassong
         private readonly Label _toast = new();
         private readonly System.Windows.Forms.Timer _toastTimer = new() { Interval = 3500 };
         private readonly List<HudButton> _choiceButtons = new();
+        private readonly List<HudButton> _hudButtons = new();
+        private HudScaler? _scaler;
         private Node? _choiceNode;
         private int _pos;
         private bool _waitingChoice;
@@ -136,6 +138,12 @@ namespace thecicadassong
 
             _toastTimer.Tick += (s, e) => { _toast.Visible = false; _toastTimer.Stop(); };
 
+            var scaler = new HudScaler(this, _dialog, _hudButtons, new[] { _hud, _toast });
+            _scaler = scaler;
+            Load += (s, e) => scaler.Capture();
+            DisplaySettings.Attach(this);
+            Load += (s, e) => scaler.Apply();
+
             KeyDown += OnKey;
         }
 
@@ -151,6 +159,7 @@ namespace thecicadassong
             };
             b.Click += onClick;
             _stage.Controls.Add(b);
+            _hudButtons.Add(b);
         }
 
         private void OnKey(object? sender, KeyEventArgs e)
@@ -177,13 +186,13 @@ namespace thecicadassong
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            _scaler?.Apply();
             LayoutChoices();
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
-            //Если не осталось видимых окон (главное меню скрыто), завершаем процесс
             if (Application.OpenForms.Cast<Form>().All(f => !f.Visible))
                 Application.Exit();
         }
@@ -226,8 +235,6 @@ namespace thecicadassong
             if (parts.Length == 2) _stage.ShowSprite(parts[0], parts[1]);
         }
 
-        //выполнение сценария
-        //Выполняет узлы подряд, пока не дойдёт до того, что ждёт клика игрока
         private void Run()
         {
             var nodes = _script.Nodes;
@@ -240,7 +247,6 @@ namespace thecicadassong
 
                 if (n.IsBlocking)
                 {
-                    // При пропуске игнорируем текст, но останавливаемся на выборе
                     if (_skipToChoice && n.Kind != Op.Choice)
                     {
                         _pos++;
@@ -261,7 +267,6 @@ namespace thecicadassong
                     case Op.Fx: ApplyFx(n.Text); _pos++; break;
                     case Op.Jump: _pos = n.Target; break;
                     case Op.Cond:
-                        // блок @when: если флаг не совпал, перепрыгиваем через него
                         _state.Flags.TryGetValue(n.Who, out int flagValue);
                         if (flagValue == Num(n.Text)) _pos++; else _pos = n.Target;
                         break;
@@ -291,7 +296,7 @@ namespace thecicadassong
                     }
                     else
                     {
-                        _stage.Speaker = "_other";   // говорит тот, у кого нет спрайта: затемняем остальных
+                        _stage.Speaker = "_other";
                     }
                     _dialog.SetMessage(n.Who, n.Text);
                     break;
@@ -357,7 +362,7 @@ namespace thecicadassong
 
             if (_dialog.IsTyping)
             {
-                _dialog.Complete();   // первый клик допечатывает текст
+                _dialog.Complete();
                 return;
             }
 
@@ -422,11 +427,12 @@ namespace thecicadassong
             for (int i = 0; i < n.Options.Count; i++)
             {
                 int idx = i;
+                float k = DisplaySettings.ScaleOf(this);
                 var b = new HudButton
                 {
                     Text = $"{i + 1}.  {n.Options[i]}",
-                    Font = new Font("Georgia", 13F, FontStyle.Regular, GraphicsUnit.Point, 204),
-                    Size = new Size(640, 46),
+                    Font = new Font("Georgia", 13F * k, FontStyle.Regular, GraphicsUnit.Point, 204),
+                    Size = new Size((int)(640 * k), (int)(46 * k)),
                 };
                 b.Click += (s, e) => Choose(idx);
                 _stage.Controls.Add(b);
@@ -467,13 +473,15 @@ namespace thecicadassong
             int count = _choiceButtons.Count;
             if (count == 0) return;
 
-            const int h = 46, gap = 12;
+            float k = DisplaySettings.ScaleOf(this);
+            int h = (int)(46 * k), gap = (int)(12 * k);
             int total = count * h + (count - 1) * gap;
-            int areaTop = 70, areaBottom = _dialog.Top - 10;
+            int areaTop = (int)(70 * k), areaBottom = _dialog.Top - 10;
             int y = Math.Max(areaTop, areaTop + (areaBottom - areaTop - total) / 2);
 
             foreach (var b in _choiceButtons)
             {
+                b.Size = new Size((int)(640 * k), h);
                 b.Location = new Point((_stage.Width - b.Width) / 2, y);
                 y += h + gap;
             }
