@@ -22,7 +22,6 @@ namespace thecicadassong
             InitializeComponent();
             _mainForm = mainForm;
 
-            // Раскладка считается в коде, в пикселях, и сама подстраивается под размер окна
             AutoScaleMode = AutoScaleMode.None;
             Text = "О разработчиках";
             KeyPreview = true;
@@ -49,6 +48,8 @@ namespace thecicadassong
             {
                 _fTitle?.Dispose(); _fName?.Dispose(); _fRole?.Dispose(); _fButton?.Dispose();
             };
+
+            DisplaySettings.Attach(this);
         }
 
         private void returntomenu_Click(object sender, EventArgs e)
@@ -56,25 +57,20 @@ namespace thecicadassong
             Close();
         }
 
-        // Закрыли окно крестиком, Esc или кнопкой: в любом случае возвращаемся в меню,
-        // иначе скрытое меню остаётся жить без окон и процесс не завершается
         protected override void OnFormClosed(FormClosedEventArgs e)
         {
             base.OnFormClosed(e);
             if (!_mainForm.IsDisposed) _mainForm.Show();
         }
 
-        // ---------- карточки ----------
         private void BuildCards()
         {
-            // Старые подписи из дизайнера разбросаны по экрану и перекрывают друг друга: заменяем их своими
             foreach (var l in new[] { leha, label1, label2, label3, label4, label5, label6, label7, label8 })
             {
                 Controls.Remove(l);
                 l.Dispose();
             }
 
-            // Фон на всё окно, остальное лежит поверх него (так подписи могут быть прозрачными)
             pictureBox1.Dock = DockStyle.Fill;
             pictureBox1.BackgroundImageLayout = ImageLayout.Stretch;
 
@@ -147,7 +143,6 @@ namespace thecicadassong
         private static int TextHeight(string text, Font font, int width) =>
             TextRenderer.MeasureText(text, font, new Size(width, 0), TextFormatFlags.WordBreak).Height + 4;
 
-        // Раскладка по размеру окна: заголовок, ряд карточек (фото, имя, роль) и кнопка внизу
         private void ApplyLayout()
         {
             int W = ClientSize.Width, H = ClientSize.Height;
@@ -161,8 +156,6 @@ namespace thecicadassong
             _fRole = Px(15 * k);
             _fButton = Px(17 * k);
 
-            // фон: белый узор сверху и снизу занимает примерно по четверти высоты,
-            // поэтому весь контент (белый текст) кладём в чёрную полосу между ними
             int top = (int)(H * 0.245f);
             int bottom = (int)(H * 0.755f);
 

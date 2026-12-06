@@ -31,13 +31,14 @@ namespace thecicadassong
 
             var gold = Color.FromArgb(255, 214, 120);
             var textColor = _hover ? gold : Color.FromArgb(235, 235, 235);
-            float x = _hover ? 26 : 12;
+            float k = Height / 38f;   // отступы и ромбик растут вместе с кнопкой
+            float x = (_hover ? 26 : 12) * k;
 
             using var fmt = new StringFormat { LineAlignment = StringAlignment.Center };
             using var shadow = new SolidBrush(Color.FromArgb(170, 0, 0, 0));
             using var brush = new SolidBrush(textColor);
 
-            g.DrawString(Text, Font, shadow, new RectangleF(x + 2, 2, Width - x, Height), fmt);
+            g.DrawString(Text, Font, shadow, new RectangleF(x + 2 * k, 2 * k, Width - x, Height), fmt);
             g.DrawString(Text, Font, brush, new RectangleF(x, 0, Width - x, Height), fmt);
 
             if (_hover)
@@ -46,11 +47,11 @@ namespace thecicadassong
                 using var diamond = new SolidBrush(gold);
                 g.FillPolygon(diamond, new[]
                 {
-                    new PointF(6, cy), new PointF(12, cy - 6),
-                    new PointF(18, cy), new PointF(12, cy + 6)
+                    new PointF(6 * k, cy), new PointF(12 * k, cy - 6 * k),
+                    new PointF(18 * k, cy), new PointF(12 * k, cy + 6 * k)
                 });
                 using var pen = new Pen(Color.FromArgb(120, gold), 1);
-                g.DrawLine(pen, 10, Height - 3, Width - 10, Height - 3);
+                g.DrawLine(pen, 10 * k, Height - 3 * k, Width - 10 * k, Height - 3 * k);
             }
         }
     }
