@@ -18,7 +18,6 @@ namespace thecicadassong
             ["Шаннон"] = "shannon",
             ["Нацухи"] = "natsuhi",
             ["Энджи"] = "enj",
-            ["Анге"] = "enj",
             ["Вергилия"] = "wal",
             ["Хидэёси"] = "hid",
             ["Эва"] = "eva",
@@ -704,8 +703,8 @@ namespace thecicadassong
 
                 string chapterTitle = nextChapter switch
                 {
-                    "chapter2" => "Глава 2",
-                    "chapter3" => "Глава 3",
+                    "chapter2" => "Глава 2. Поворот Золотой Ведьмы",
+                    "chapter3" => "Глава 3. Банкет Золотой Ведьмы",
                     "chapter4" => "Глава 4. Союз Золотой Ведьмы",
                     _ => "Новая глава"
                 };
