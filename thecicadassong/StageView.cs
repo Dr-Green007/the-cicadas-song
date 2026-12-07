@@ -346,22 +346,9 @@ namespace thecicadassong
 
             float y = Height * topOffset - sp.Box.Y * scale;
 
-            bool dim = !string.IsNullOrEmpty(_speaker) && _speaker != s.Value.Key;
-            float k = dim ? 0.6f : 1f;
-            var m = new ColorMatrix(new float[][]
-            {
-                new float[] { k, 0, 0, 0, 0 },
-                new float[] { 0, k, 0, 0, 0 },
-                new float[] { 0, 0, k, 0, 0 },
-                new float[] { 0, 0, 0, 1, 0 },
-                new float[] { 0, 0, 0, 0, 1 },
-            });
-            using var attrs = new ImageAttributes();
-            attrs.SetColorMatrix(m);
-            attrs.SetWrapMode(WrapMode.TileFlipXY);
-
             var dest = new Rectangle((int)x, (int)y, (int)drawW, (int)drawH);
-            g.DrawImage(sp.Bmp, dest, 0, 0, sp.Bmp.Width, sp.Bmp.Height, GraphicsUnit.Pixel, attrs);
+
+            g.DrawImage(sp.Bmp, dest);
         }
 
         protected override void OnResize(EventArgs e)
