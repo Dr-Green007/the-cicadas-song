@@ -27,19 +27,6 @@ namespace thecicadassong
             ["Рудольф"] = "rud",
         };
 
-        private static readonly Dictionary<string, string> TrustNames = new()
-        {
-            ["Maria"] = "Мария",
-            ["Jessica"] = "Джессика",
-            ["Rosa"] = "Роза",
-            ["George"] = "Джордж",
-            ["Shannon"] = "Шаннон",
-            ["Genji"] = "Генджи",
-            ["Virgilia"] = "Вергилия",
-            ["Ange"] = "Анге",
-            ["Rudolf"] = "Рудольф",
-        };
-
         private readonly GameState _state;
         private string _chapterId;
         private StoryScript _script = new();
@@ -586,17 +573,7 @@ namespace thecicadassong
                             if (t.Length >= 3) _state.Flags[t[1]] = Num(t[2]);
                             break;
                         }
-                    case "trust":
-                        {
-                            if (t.Length >= 3)
-                            {
-                                var who = t[1];
-                                int d = Num(t[2]);
-                                _state.Trust[who] = _state.Trust.GetValueOrDefault(who) + d;
-                                shown.Add($"Доверие {who} {Fmt(d)}");
-                            }
-                            break;
-                        }
+                    
                 }
 
             }

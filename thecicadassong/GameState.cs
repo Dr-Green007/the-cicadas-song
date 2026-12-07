@@ -18,6 +18,5 @@ public class GameState
     public string SprR { get; set; } = "";
     public List<int> OpenQuestions { get; set; } = new();
     public string SavedAt { get; set; } = "";
-    public Dictionary<string, int> Trust { get; set; } = new();
     public Dictionary<string, int> Flags { get; set; } = new();   //развилки, влияющие на сюжет
 }
