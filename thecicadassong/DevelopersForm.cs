@@ -56,6 +56,11 @@ namespace thecicadassong
         {
             Close();
         }
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            MusicManager.PlayDevelopers();
+        }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
         {

@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Plastic-Tree-—-空中ブランコ-_Kuuchuu-Buranko_-_www.lightaudio.ru_.wav" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageReference Include="NAudio" Version="3.3.0" />
   </ItemGroup>
@@ -36,5 +40,10 @@
 	<None Update="Assets\**\*">
 		<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	</None>
+</ItemGroup>
+<ItemGroup>
+  <None Update="Resources\game.wav">
+    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+  </None>
 </ItemGroup>	
 </Project>

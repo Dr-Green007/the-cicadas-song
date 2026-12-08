@@ -196,6 +196,8 @@ namespace thecicadassong
             TabStop = true;
         }
 
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Checked
         {
             get => _checked;
@@ -268,6 +270,8 @@ namespace thecicadassong
             TabStop = false;
         }
 
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool Selected
         {
             get => _selected;

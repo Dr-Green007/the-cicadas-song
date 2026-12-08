@@ -118,8 +118,9 @@ namespace thecicadassong
         protected override void OnVisibleChanged(EventArgs e)
         {
             base.OnVisibleChanged(e);
-            if (Visible) MusicManager.Play();
-            else MusicManager.Stop();
+
+            if (Visible)
+                MusicManager.PlayMenu();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -141,7 +142,7 @@ namespace thecicadassong
             // Запускаем таймер нового прохождения
             state.Clock.Reset();
             state.Clock.Start();
-
+            MusicManager.PlayGame();
             Transition.Open("splash", state, this); // заставка
         }
 
@@ -189,7 +190,9 @@ namespace thecicadassong
                 return;
             }
 
-            //переход
+            // Переход к сохранённой игре
+            MusicManager.PlayGame();
+
             Transition.Open(data.CurrentSceneId, data, this);
         }
 
