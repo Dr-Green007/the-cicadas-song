@@ -143,11 +143,29 @@ namespace thecicadassong
             return -1;
         }
 
+
         private int FindFreeSlot(string key)
         {
-            int[] order = key == "battler"
-                ? new[] { 1, 0, 2, 3, 4 }
-                : new[] { 3, 4, 2, 1, 0 };
+            // Предпочтительные позиции для персонажей
+            int preferredSlot = key switch
+            {
+                "battler" => 1,
+                "bea" => 3,
+                "jessica" => 4,
+
+                // Добавляй сюда остальных персонажей
+                // "maria" => 2,
+                // "rosa" => 0,
+
+                _ => -1
+            };
+
+            // Если предпочтительное место свободно — используем его
+            if (preferredSlot >= 0 && !_slots[preferredSlot].HasValue)
+                return preferredSlot;
+
+            // Если место занято, ищем другое свободное
+            int[] order = { 2, 1, 3, 0, 4 };
 
             foreach (int i in order)
             {
@@ -157,6 +175,7 @@ namespace thecicadassong
 
             return -1;
         }
+
 
         public void ShowSprite(string key, string pose, string position = "")
         {
@@ -240,21 +259,6 @@ namespace thecicadassong
                         if (y > maxY) maxY = y;
                     }
 
-            // Нижний край обрезан по пояс: плавно гасим его, чтобы не было резкой линии под плашкой
-            if (key != "battler")
-            {
-                int start = (int)(bmp.Height * 0.75);
-                for (int y = start; y < bmp.Height; y++)
-                {
-                    float f = 1f - (y - start) / (float)(bmp.Height - start);
-                    for (int x = 0; x < bmp.Width; x++)
-                    {
-                        int idx = y * stride + x * 4 + 3;
-                        bytes[idx] = (byte)(bytes[idx] * f);
-                    }
-                }
-            }
-
             Marshal.Copy(bytes, 0, data.Scan0, bytes.Length);
             bmp.UnlockBits(data);
 
@@ -336,13 +340,27 @@ namespace thecicadassong
             };
 
             // Индивидуальный размер Баттлера сохраняется
-            float hFactor = s.Value.Key == "battler" ? 1.22f : 0.78f;
+            float hFactor = s.Value.Key switch
+            {
+                "battler" => 1.22f,
+                "bea" => 0.85f,
+                "jessica" => 0.90f,
+
+                _ => 0.78f
+            };
             float scale = Height * hFactor * crowdScale / sp.Bmp.Height;
             float drawW = sp.Bmp.Width * scale;
             float drawH = sp.Bmp.Height * scale;
             float cx = Width * SlotCenters[slot];
             float x = cx - (sp.Box.X + sp.Box.Width / 2f) * scale;
-            float topOffset = s.Value.Key == "battler" ? 0.04f : 0.065f;
+            float topOffset = s.Value.Key switch
+            {
+                "battler" => 0.04f,
+                "bea" => 0.065f,
+                "jessica" => 0.08f,
+
+                _ => 0.065f
+            };
 
             float y = Height * topOffset - sp.Box.Y * scale;
 
