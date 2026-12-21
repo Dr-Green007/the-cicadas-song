@@ -25,7 +25,6 @@
             developers = new MenuButton();
             settings = new MenuButton();
             quit = new MenuButton();
-            db_test = new MenuButton();
             SuspendLayout();
             // 
             // butterfly
@@ -111,24 +110,12 @@
             quit.Text = "Выйти";
             quit.Click += quit_Click;
             // 
-            // db_test
-            // 
-            db_test.BackColor = Color.Transparent;
-            db_test.Font = new Font("Georgia", 10F, FontStyle.Regular, GraphicsUnit.Point, 204);
-            db_test.Location = new Point(10, 10);
-            db_test.Name = "db_test";
-            db_test.Size = new Size(260, 30);
-            db_test.TabIndex = 5;
-            db_test.Text = "кнопка для проверки бд";
-            db_test.Click += db_test_Click;
-            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Black;
             ClientSize = new Size(1196, 532);
-            Controls.Add(db_test);
             Controls.Add(quit);
             Controls.Add(settings);
             Controls.Add(developers);
@@ -152,6 +139,5 @@
         private MenuButton developers;
         private MenuButton settings;
         private MenuButton quit;
-        private MenuButton db_test;
     }
 }

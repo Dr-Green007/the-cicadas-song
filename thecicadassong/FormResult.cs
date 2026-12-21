@@ -152,7 +152,7 @@ VALUES (@name, @duration)";
             base.OnKeyDown(e);
         }
 
-        //Окно без рамки
+        // Окно без рамки
         protected override void WndProc(ref Message m)
         {
             const int WM_NCHITTEST = 0x84, HTCLIENT = 1, HTCAPTION = 2;
@@ -246,6 +246,12 @@ VALUES (@name, @duration)";
                 g.FillRectangle(bg, rect);
             }
 
+            // Фильтр затемнения фона (меняйте первое число 0..255 для регулировки яркости)
+            using (var overlay = new SolidBrush(Color.FromArgb(110, 10, 4, 14)))
+            {
+                g.FillRectangle(overlay, rect);
+            }
+
             using (var thick = new Pen(Color.FromArgb(220, 255, 228, 228), 2f))
             using (var thin = new Pen(Color.FromArgb(90, 255, 228, 228), 1f))
             {
@@ -257,7 +263,7 @@ VALUES (@name, @duration)";
             using (var border = new Pen(Color.FromArgb(90, 255, 228, 228), 1f))
                 g.DrawRectangle(border, 0, 0, Width - 1, Height - 1);
 
-            //заголовок
+            // Заголовок
             string title = lblTitle.Text;
             var ts = g.MeasureString(title, _fTitle);
             float tx = (Width - ts.Width) / 2f, ty = S(24);
@@ -278,14 +284,14 @@ VALUES (@name, @duration)";
             using (var gem = new SolidBrush(UiPaint.Gold))
                 UiPaint.Diamond(g, gem, Width / 2f, dy, 6 * _k);
 
-            //время прохождения
+            // Время прохождения
             string time = lblTime.Text;
             float tw = g.MeasureString(time, _fTime).Width;
             DrawShadowed(g, time, _fTime, UiPaint.Gold, (Width - tw) / 2f, S(YTime));
 
-            //имя игрока
+            // Имя игрока
             DrawSection(g, "Имя игрока", YSection);
-            using (var hb = new SolidBrush(Color.FromArgb(200, 235, 200, 205)))
+            using (var hb = new SolidBrush(Color.White))
                 g.DrawString("Введите имя и сохраните результат: он попадёт в таблицу лидеров.",
                     _fHint, hb, S(Margin), S(YHint));
         }

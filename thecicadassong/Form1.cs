@@ -202,14 +202,6 @@ namespace thecicadassong
             MusicManager.Stop();
             Application.Exit();
         }
-
-
-        private void db_test_Click(object sender, EventArgs e)
-        {
-            testdb switches = new testdb();
-            this.Hide();
-            switches.Show();
-        }
         // таблица лидеров
         private void leadership_Click(object sender, EventArgs e)
         {
