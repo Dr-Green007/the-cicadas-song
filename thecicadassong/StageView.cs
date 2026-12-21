@@ -45,6 +45,53 @@ namespace thecicadassong
     0.90f  // крайний справа
 };
 
+        // Индивидуальная расстановка персонажей.
+        // PreferredSlot: 0 = крайний слева, 1 = слева, 2 = центр, 3 = справа, 4 = крайний справа.
+        // HeightFactor: высота PNG относительно высоты сцены (больше значение = крупнее персонаж).
+        // TopOffset: положение верхней видимой части спрайта (больше значение = ниже).
+        // XOffset / YOffset: дополнительные сдвиги в пикселях при базовом размере сцены 1162x654.
+        // Положительный XOffset двигает вправо, отрицательный — влево.
+        // Положительный YOffset двигает вниз, отрицательный — вверх.
+        private readonly record struct CharacterLayout(
+            int PreferredSlot,
+            float HeightFactor,
+            float TopOffset,
+            float XOffset,
+            float YOffset);
+
+        private static readonly CharacterLayout DefaultCharacterLayout =
+            new(2, 0.78f, 0.065f, 0f, 0f);
+
+        // Все ключи из FormStory.NameKeys. Меняй значения здесь — не нужно искать настройки по файлу.
+        private static readonly Dictionary<string, CharacterLayout> CharacterLayouts = new(StringComparer.OrdinalIgnoreCase)
+        {
+            // Имя персонажа  PreferredSlot, HeightFactor, TopOffset, XOffset, YOffset
+            ["battler"]  = new(1, 0.85f, 0.150f,   0f,   0f),
+            ["bea"]      = new(3, 0.85f, 0.150f,   0f,   0f),
+            ["jessica"]  = new(4, 0.85f, 0.150f,   0f,   0f),
+            ["mar"]      = new(0, 0.85f, 0.150f,   0f,   0f),
+            ["ros"]      = new(2, 0.85f, 0.150f,   0f,   0f),
+            ["gen"]      = new(0, 0.85f, 0.150f,   0f,   0f),
+            ["ber"]      = new(4, 0.85f, 0.150f,   0f,   0f),
+            ["lam"]      = new(2, 0.85f, 0.150f,   0f,   0f),
+            ["shannon"]  = new(1, 0.85f, 0.150f,   0f,   0f),
+            ["natsuhi"]  = new(3, 0.85f, 0.150f,   0f,   0f),
+            ["enj"]      = new(2, 0.85f, 0.150f,   0f,   0f),
+            ["wal"]      = new(3, 0.85f, 0.150f,   0f,   0f),
+            ["hid"]      = new(4, 0.85f, 0.150f,   0f,   0f),
+            ["eva"]      = new(2, 0.85f, 0.150f,   0f,   0f),
+            ["kla"]      = new(0, 0.85f, 0.150f,   0f,   0f),
+            ["geo"]      = new(3, 0.85f, 0.150f,   0f,   0f),
+            ["rud"]      = new(1, 0.85f, 0.150f,   30f,   0f),
+        };
+
+        private static CharacterLayout GetCharacterLayout(string key)
+        {
+            return CharacterLayouts.TryGetValue(key, out var layout)
+                ? layout
+                : DefaultCharacterLayout;
+        }
+
         // Названия позиций
         private static readonly string[] SlotNames =
         {
@@ -54,6 +101,17 @@ namespace thecicadassong
     "right",
     "farright"
 };
+        // Новые спрайты Баттлера высокого разрешения.
+        // Короткие названия поз из сценария автоматически сопоставляются с новыми файлами.
+        private static readonly Dictionary<string, string> BattlerPoseFiles = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["default"] = "but_defa2.png",
+            ["grin"] = "but_defa1.png",
+            ["point"] = "but_futekib1.png",
+            ["proud"] = "but_nayamua3.png",
+            ["wince"] = "but_aserua4.png"
+        };
+
         private readonly System.Windows.Forms.Timer _timer = new() { Interval = 30 };
 
         private string _bgName = "";
@@ -146,36 +204,30 @@ namespace thecicadassong
 
         private int FindFreeSlot(string key)
         {
-            // Предпочтительные позиции для персонажей
-            int preferredSlot = key switch
+            int preferredSlot = GetCharacterLayout(key).PreferredSlot;
+            if (preferredSlot < 0 || preferredSlot >= _slots.Length)
+                preferredSlot = 2;
+
+            // Если основное место занято, выбираем ближайшее свободное к предпочтительному.
+            // При одинаковом расстоянии приоритет получает место левее.
+            int bestSlot = -1;
+            int bestDistance = int.MaxValue;
+
+            for (int i = 0; i < _slots.Length; i++)
             {
-                "battler" => 1,
-                "bea" => 3,
-                "jessica" => 4,
+                if (_slots[i].HasValue)
+                    continue;
 
-                // Добавляй сюда остальных персонажей
-                // "maria" => 2,
-                // "rosa" => 0,
-
-                _ => -1
-            };
-
-            // Если предпочтительное место свободно — используем его
-            if (preferredSlot >= 0 && !_slots[preferredSlot].HasValue)
-                return preferredSlot;
-
-            // Если место занято, ищем другое свободное
-            int[] order = { 2, 1, 3, 0, 4 };
-
-            foreach (int i in order)
-            {
-                if (!_slots[i].HasValue)
-                    return i;
+                int distance = Math.Abs(i - preferredSlot);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestSlot = i;
+                }
             }
 
-            return -1;
+            return bestSlot;
         }
-
 
         public void ShowSprite(string key, string pose, string position = "")
         {
@@ -221,7 +273,13 @@ namespace thecicadassong
             if (_spriteCache.TryGetValue(id, out var cached)) return cached;
 
             Sprite? sp = null;
-            var path = Path.Combine(AssetsDir, "characters", id + ".png");
+
+            string fileName = key.Equals("battler", StringComparison.OrdinalIgnoreCase) &&
+                              BattlerPoseFiles.TryGetValue(pose, out var battlerFile)
+                ? battlerFile
+                : id + ".png";
+
+            var path = Path.Combine(AssetsDir, "characters", fileName);
             if (File.Exists(path))
             {
                 try { sp = BuildSprite(path, key); } catch { }
@@ -230,6 +288,7 @@ namespace thecicadassong
             {
                 sp = LoadSprite(key, "default");   // нет такой эмоции: берём обычное лицо
             }
+
             _spriteCache[id] = sp;
             return sp;
         }
@@ -318,54 +377,27 @@ namespace thecicadassong
         {
             var s = _slots[slot];
             if (s == null) return;
+
             var sp = LoadSprite(s.Value.Key, s.Value.Pose);
             if (sp == null) return;
 
-            // Считаем количество отображаемых персонажей
-            int visibleCount = 0;
+            CharacterLayout layout = GetCharacterLayout(s.Value.Key);
 
-            for (int i = 0; i < _slots.Length; i++)
-            {
-                if (_slots[i].HasValue)
-                    visibleCount++;
-            }
-
-            // Уменьшаем масштаб при большом количестве персонажей
-            float crowdScale = visibleCount switch
-            {
-                <= 2 => 1.0f,
-                3 => 0.90f,
-                4 => 0.82f,
-                _ => 0.75f
-            };
-
-            // Индивидуальный размер Баттлера сохраняется
-            float hFactor = s.Value.Key switch
-            {
-                "battler" => 1.22f,
-                "bea" => 0.85f,
-                "jessica" => 0.90f,
-
-                _ => 0.78f
-            };
-            float scale = Height * hFactor * crowdScale / sp.Bmp.Height;
+            // Размер каждого персонажа теперь независим от количества других спрайтов на сцене.
+            float scale = Height * layout.HeightFactor / sp.Bmp.Height;
             float drawW = sp.Bmp.Width * scale;
             float drawH = sp.Bmp.Height * scale;
-            float cx = Width * SlotCenters[slot];
+
+            // XOffset и YOffset задаются в пикселях для сцены 1162x654,
+            // поэтому при изменении размера окна они масштабируются автоматически.
+            float offsetX = layout.XOffset * (Width / 1162f);
+            float offsetY = layout.YOffset * (Height / 654f);
+
+            float cx = Width * SlotCenters[slot] + offsetX;
             float x = cx - (sp.Box.X + sp.Box.Width / 2f) * scale;
-            float topOffset = s.Value.Key switch
-            {
-                "battler" => 0.04f,
-                "bea" => 0.065f,
-                "jessica" => 0.08f,
-
-                _ => 0.065f
-            };
-
-            float y = Height * topOffset - sp.Box.Y * scale;
+            float y = Height * layout.TopOffset - sp.Box.Y * scale + offsetY;
 
             var dest = new Rectangle((int)x, (int)y, (int)drawW, (int)drawH);
-
             g.DrawImage(sp.Bmp, dest);
         }
 
