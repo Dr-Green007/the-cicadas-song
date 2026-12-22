@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Linq;
 
 namespace thecicadassong
@@ -333,13 +333,23 @@ namespace thecicadassong
         // ДАЛЬШЕ (клик, пробел, Enter)
         private void Advance()
         {
-            if (_waitingChoice || _script.Nodes.Count == 0) return;
+            if (_script.Nodes.Count == 0) return;
 
+            // Сначала завершаем печать текущей страницы, затем перелистываем
+            // продолжение длинного сообщения и только после этого двигаем сюжет.
             if (_dialog.IsTyping)
             {
                 _dialog.Complete();
                 return;
             }
+
+            if (_dialog.HasMorePages)
+            {
+                _dialog.NextPage();
+                return;
+            }
+
+            if (_waitingChoice) return;
 
             _pos++;
             Run();

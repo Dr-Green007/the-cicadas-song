@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -76,9 +76,17 @@ namespace thecicadassong
 
         private void Advance()
         {
+            // Сначала завершаем печать текущего фрагмента, затем листаем
+            // дополнительные страницы длинного текста внутри диалогового окна.
             if (dialog.IsTyping)
             {
                 dialog.Complete();
+                return;
+            }
+
+            if (dialog.HasMorePages)
+            {
+                dialog.NextPage();
                 return;
             }
 

@@ -1,16 +1,24 @@
-﻿using System.Drawing.Drawing2D;
+using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.ComponentModel;
+using System.Text;
 
 namespace thecicadassong
 {
     public class DialogBox : Control
     {
         private const int PadX = 60;
+        private const float TopPadding = 22f;
+        private const float BottomPadding = 30f;
         private static readonly StringFormat Sf = StringFormat.GenericTypographic;
         private readonly System.Windows.Forms.Timer _timer = new() { Interval = 28 };
+
+        // В одном сообщении может быть несколько страниц, если текста больше,
+        // чем помещается в диалоговом окне по высоте.
+        private List<List<string>> _pages = new();
         private List<string> _lines = new();
         private string _message = "";
+        private int _pageIndex;
         private int _total, _shown, _ticks;
         private bool _blinkOn = true;
 
@@ -20,6 +28,11 @@ namespace thecicadassong
         private int _theme;
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public int Theme { get => _theme; set { _theme = value; Invalidate(); } }
+
+        public bool IsTyping => _shown < _total;
+        public bool HasMorePages => _pageIndex < _pages.Count - 1;
+        public int CurrentPage => _pageIndex + 1;
+        public int PageCount => Math.Max(1, _pages.Count);
 
         private (Color, Color) ThemeColors() => _theme switch
         {
@@ -38,7 +51,6 @@ namespace thecicadassong
             6 => Color.FromArgb(255, 90, 180, 255),
             _ => Color.White
         };
-        public bool IsTyping => _shown < _total;
 
         public DialogBox()
         {
@@ -56,8 +68,17 @@ namespace thecicadassong
             {
                 _timer.Tick += (s, e) =>
                 {
-                    if (IsTyping) { _shown++; Invalidate(); }
-                    else if (++_ticks >= 18) { _ticks = 0; _blinkOn = !_blinkOn; Invalidate(); }
+                    if (IsTyping)
+                    {
+                        _shown++;
+                        Invalidate();
+                    }
+                    else if (++_ticks >= 18)
+                    {
+                        _ticks = 0;
+                        _blinkOn = !_blinkOn;
+                        Invalidate();
+                    }
                 };
                 _timer.Start();
             }
@@ -67,45 +88,181 @@ namespace thecicadassong
         {
             Speaker = speaker ?? "";
             _message = text ?? "";
+            _pageIndex = 0;
             _shown = 0;
             _ticks = 0;
             _blinkOn = true;
-            Rewrap();
+            Rewrap(resetProgress: true);
             Invalidate();
         }
 
-        public void Complete() { _shown = _total; Invalidate(); }
-
-        private void Rewrap()
+        // Завершить печать только текущей страницы.
+        public void Complete()
         {
-            _lines = Wrap(_message, Width - 2 * PadX);
-            _total = _lines.Sum(l => l.Length);
-            _shown = Math.Min(_shown, _total);
+            _shown = _total;
+            Invalidate();
         }
 
-        protected override void OnResize(EventArgs e) { base.OnResize(e); Rewrap(); }
-        protected override void OnFontChanged(EventArgs e) { base.OnFontChanged(e); Rewrap(); }
+        // Перейти к следующей странице того же сообщения.
+        public void NextPage()
+        {
+            if (!HasMorePages) return;
 
-        private List<string> Wrap(string text, float maxWidth)
+            _pageIndex++;
+            LoadCurrentPage();
+            _shown = 0;
+            _ticks = 0;
+            _blinkOn = true;
+            Invalidate();
+        }
+
+        private void LoadCurrentPage()
+        {
+            if (_pages.Count == 0)
+                _pages.Add(new List<string> { "" });
+
+            _pageIndex = Math.Clamp(_pageIndex, 0, _pages.Count - 1);
+            _lines = _pages[_pageIndex];
+            _total = _lines.Sum(line => line.Length);
+        }
+
+        private void Rewrap(bool resetProgress)
+        {
+            if (Width < 2 || Height < 2)
+                return;
+
+            int oldPage = _pageIndex;
+            int oldShown = _shown;
+
+            using var g = CreateGraphics();
+            float maxWidth = Math.Max(40f, Width - 2 * PadX);
+            float lineHeight = Font.GetHeight(g) * 1.2f;
+
+            float textTop = TopPadding;
+            if (!string.IsNullOrWhiteSpace(Speaker))
+            {
+                using var nameFont = new Font(Font.FontFamily, Font.Size + 3f, FontStyle.Regular);
+                textTop += nameFont.GetHeight(g) + 12f;
+            }
+
+            int maxLines = Math.Max(1, (int)Math.Floor((Height - BottomPadding - textTop) / lineHeight));
+            List<string> allLines = Wrap(_message, maxWidth, g);
+
+            _pages = new List<List<string>>();
+            for (int i = 0; i < allLines.Count; i += maxLines)
+                _pages.Add(allLines.Skip(i).Take(maxLines).ToList());
+
+            if (_pages.Count == 0)
+                _pages.Add(new List<string> { "" });
+
+            if (resetProgress)
+            {
+                _pageIndex = 0;
+                LoadCurrentPage();
+                _shown = 0;
+            }
+            else
+            {
+                _pageIndex = Math.Clamp(oldPage, 0, _pages.Count - 1);
+                LoadCurrentPage();
+                _shown = Math.Min(oldShown, _total);
+            }
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            Rewrap(resetProgress: true);
+            Invalidate();
+        }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            Rewrap(resetProgress: true);
+            Invalidate();
+        }
+
+        private List<string> Wrap(string text, float maxWidth, Graphics g)
         {
             var result = new List<string>();
-            using var g = Graphics.FromHwnd(IntPtr.Zero);
-            foreach (var para in text.Replace("\r", "").Split('\n'))
+            string normalized = (text ?? "").Replace("\r", "");
+            string[] paragraphs = normalized.Split('\n');
+
+            foreach (string paragraph in paragraphs)
             {
                 string line = "";
-                foreach (var word in para.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                string[] words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                if (words.Length == 0)
                 {
-                    string test = line.Length == 0 ? word : line + " " + word;
-                    if (line.Length > 0 && g.MeasureString(test, Font, int.MaxValue, Sf).Width > maxWidth)
+                    result.Add("");
+                    continue;
+                }
+
+                foreach (string word in words)
+                {
+                    // Обычное слово помещается в текущую строку.
+                    string candidate = line.Length == 0 ? word : line + " " + word;
+                    if (MeasureWidth(g, candidate) <= maxWidth)
+                    {
+                        line = candidate;
+                        continue;
+                    }
+
+                    // Если строка уже содержит текст, сначала завершаем её.
+                    if (line.Length > 0)
                     {
                         result.Add(line);
+                        line = "";
+                    }
+
+                    // Не даём длинным словам без пробелов выходить за край окна.
+                    if (MeasureWidth(g, word) > maxWidth)
+                    {
+                        List<string> pieces = SplitLongWord(word, maxWidth, g);
+                        for (int i = 0; i < pieces.Count - 1; i++)
+                            result.Add(pieces[i]);
+                        line = pieces.Count > 0 ? pieces[^1] : "";
+                    }
+                    else
+                    {
                         line = word;
                     }
-                    else line = test;
                 }
+
                 result.Add(line);
             }
+
             return result;
+        }
+
+        private float MeasureWidth(Graphics g, string text)
+        {
+            return g.MeasureString(text, Font, int.MaxValue, Sf).Width;
+        }
+
+        private List<string> SplitLongWord(string word, float maxWidth, Graphics g)
+        {
+            var pieces = new List<string>();
+            var current = new StringBuilder();
+
+            foreach (char ch in word)
+            {
+                current.Append(ch);
+                if (MeasureWidth(g, current.ToString()) > maxWidth && current.Length > 1)
+                {
+                    current.Length--;
+                    pieces.Add(current.ToString());
+                    current.Clear();
+                    current.Append(ch);
+                }
+            }
+
+            if (current.Length > 0)
+                pieces.Add(current.ToString());
+
+            return pieces;
         }
 
         private static void DrawText(Graphics g, string s, Font f, float x, float y, Color textColor)
@@ -124,13 +281,11 @@ namespace thecicadassong
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
 
-            // Полупрозрачная тёмно-красная плашка
             var rect = new Rectangle(0, 0, Width, Height);
             var (c1, c2) = ThemeColors();
             using (var bg = new LinearGradientBrush(rect, c1, c2, 90f))
                 g.FillRectangle(bg, rect);
 
-            //Линии сверху и снизу
             using (var thick = new Pen(Color.FromArgb(220, 255, 228, 228), 2f))
             using (var thin = new Pen(Color.FromArgb(90, 255, 228, 228), 1f))
             {
@@ -140,37 +295,60 @@ namespace thecicadassong
                 g.DrawLine(thin, 0, Height - 9, Width, Height - 9);
             }
 
-            float y = 22;
-            if (Speaker.Length > 0)
+            float y = TopPadding;
+            if (!string.IsNullOrWhiteSpace(Speaker))
             {
                 using var nameFont = new Font(Font.FontFamily, Font.Size + 3f, FontStyle.Regular);
                 DrawText(g, Speaker, nameFont, PadX - 10, y, ThemeTextColor());
-                y += nameFont.GetHeight(g) + 12;
+                y += nameFont.GetHeight(g) + 12f;
             }
 
-            float lh = Font.GetHeight(g) * 1.2f;
-            int left = _shown;
-            float lastX = PadX, lastY = y;
-            foreach (var l in _lines)
+            float lineHeight = Font.GetHeight(g) * 1.2f;
+            float lastX = PadX;
+            float lastY = y;
+            int remaining = _shown;
+
+            for (int i = 0; i < _lines.Count; i++)
             {
-                if (left <= 0) break;
-                string part = l.Length <= left ? l : l.Substring(0, left);
-                left -= part.Length;
-                DrawText(g, part, Font, PadX, y, ThemeTextColor());
-                lastX = PadX + g.MeasureString(part, Font, int.MaxValue, Sf).Width;
-                lastY = y;
-                y += lh;
+                if (remaining <= 0) break;
+
+                string line = _lines[i];
+                int visible = Math.Min(line.Length, remaining);
+                if (visible > 0)
+                {
+                    string part = line.Substring(0, visible);
+                    DrawText(g, part, Font, PadX, y, ThemeTextColor());
+                    lastX = PadX + g.MeasureString(part, Font, int.MaxValue, Sf).Width;
+                    lastY = y;
+                    remaining -= visible;
+                }
+
+                y += lineHeight;
+                if (visible < line.Length)
+                    break;
             }
 
+            // Стрелка появляется после печати страницы. Если страниц несколько,
+            // следующий клик откроет продолжение того же сообщения.
             if (!IsTyping && _blinkOn && _total > 0)
             {
-                float cy = lastY + lh / 2f - 2;
+                float cy = lastY + lineHeight / 2f - 2;
                 g.FillPolygon(Brushes.White, new[]
                 {
                     new PointF(lastX + 8, cy - 4),
                     new PointF(lastX + 20, cy - 4),
                     new PointF(lastX + 14, cy + 6)
                 });
+            }
+
+            // Небольшой индикатор страниц, если сообщение разбито на несколько частей.
+            if (PageCount > 1)
+            {
+                string pageLabel = $"{CurrentPage}/{PageCount}";
+                using var pageFont = new Font(Font.FontFamily, Math.Max(8f, Font.Size - 7f), FontStyle.Regular);
+                using var pageBrush = new SolidBrush(Color.FromArgb(180, 255, 255, 255));
+                var size = g.MeasureString(pageLabel, pageFont);
+                g.DrawString(pageLabel, pageFont, pageBrush, Width - size.Width - 18f, Height - size.Height - 12f);
             }
         }
 
