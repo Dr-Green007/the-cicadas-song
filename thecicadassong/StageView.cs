@@ -83,6 +83,8 @@ namespace thecicadassong
             ["kla"]      = new(0, 0.85f, 0.150f,   0f,   0f),
             ["geo"]      = new(3, 0.85f, 0.150f,   0f,   0f),
             ["rud"]      = new(1, 0.85f, 0.150f,   30f,   0f),
+            ["ev2"]      = new(2, 0.85f, 0.150f, 0f, 0f),
+            ["sak"]      = new(0, 0.85f, 0.150f, 0f, 0f),
         };
 
         private static CharacterLayout GetCharacterLayout(string key)

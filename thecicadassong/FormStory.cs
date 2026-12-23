@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Linq;
 
 namespace thecicadassong
@@ -24,6 +24,7 @@ namespace thecicadassong
             ["Краус"] = "kla",
             ["Джордж"] = "geo",
             ["Рудольф"] = "rud",
+            ["Эва-Беатриче"] = "ev2",
         };
 
         private readonly GameState _state;
@@ -333,23 +334,13 @@ namespace thecicadassong
         // ДАЛЬШЕ (клик, пробел, Enter)
         private void Advance()
         {
-            if (_script.Nodes.Count == 0) return;
+            if (_waitingChoice || _script.Nodes.Count == 0) return;
 
-            // Сначала завершаем печать текущей страницы, затем перелистываем
-            // продолжение длинного сообщения и только после этого двигаем сюжет.
             if (_dialog.IsTyping)
             {
                 _dialog.Complete();
                 return;
             }
-
-            if (_dialog.HasMorePages)
-            {
-                _dialog.NextPage();
-                return;
-            }
-
-            if (_waitingChoice) return;
 
             _pos++;
             Run();
@@ -367,7 +358,14 @@ namespace thecicadassong
         //сцена
         private void ChangeBackground(string name)
         {
-            if (name == _state.Bg) return;
+            // Состояние может помнить фон предыдущей главы, но StageView
+            // в новой форме создаётся заново и ещё не загрузил это изображение.
+            if (name == _state.Bg)
+            {
+                _stage.SetBackground(name, false);
+                return;
+            }
+
             ClearSprites();
             _state.Bg = name;
             _stage.SetBackground(name);
