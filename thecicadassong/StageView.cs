@@ -68,7 +68,7 @@ namespace thecicadassong
             // Имя персонажа  PreferredSlot, HeightFactor, TopOffset, XOffset, YOffset
             ["battler"]  = new(1, 0.85f, 0.150f,   0f,   0f),
             ["bea"]      = new(3, 0.85f, 0.150f,   0f,   0f),
-            ["jessica"]  = new(4, 0.85f, 0.150f,   0f,   0f),
+            ["jessica"]  = new(4, 0.85f, 0.150f,   -50f,   0f),
             ["mar"]      = new(0, 0.85f, 0.150f,   0f,   0f),
             ["ros"]      = new(2, 0.85f, 0.150f,   0f,   0f),
             ["gen"]      = new(0, 0.85f, 0.150f,   0f,   0f),
@@ -82,9 +82,11 @@ namespace thecicadassong
             ["eva"]      = new(2, 0.85f, 0.150f,   0f,   0f),
             ["kla"]      = new(0, 0.85f, 0.150f,   0f,   0f),
             ["geo"]      = new(3, 0.85f, 0.150f,   0f,   0f),
-            ["rud"]      = new(1, 0.85f, 0.150f,   30f,   0f),
-            ["ev2"]      = new(2, 0.85f, 0.150f, 0f, 0f),
+            ["rud"]      = new(1, 0.85f, 0.150f,   0f,   0f),
+            ["ev2"]      = new(2, 0.85f, 0.150f, 150f, 0f),
             ["sak"]      = new(0, 0.85f, 0.150f, 0f, 0f),
+            ["goat"]     = new(0, 0.85f, 0.150f, 100f, 0f),
+            ["goa"]      = new(4, 0.85f, 0.150f, 0f, 0f),
         };
 
         private static CharacterLayout GetCharacterLayout(string key)
